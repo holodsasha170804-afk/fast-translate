@@ -22,7 +22,7 @@
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`tazztone/translate-assistant`). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues (`holodsasha170804-afk/fast-translate`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
