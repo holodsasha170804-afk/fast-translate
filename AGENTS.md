@@ -22,7 +22,7 @@
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`holodsasha170804-afk/fast-translate`). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues (`holodsasha170804-afk/translate-anywhere`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

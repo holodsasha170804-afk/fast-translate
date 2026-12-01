@@ -147,8 +147,7 @@
         <value value="1" nick="Google Translate"/>
     </enum>
 
-    <!-- Preserve the dconf path so existing installations keep their settings. -->
-    <schema path="/org/gnome/shell/extensions/fast-translate/" id="org.gnome.shell.extensions.translate-anywhere">
+    <schema path="/org/gnome/shell/extensions/translate-anywhere/" id="org.gnome.shell.extensions.translate-anywhere">
         <key name="interface-language" type="s">
             <default>'system'</default>
             <choices>
@@ -157,14 +156,7 @@
                 <choice value="fr"/><choice value="pt"/><choice value="zh_CN"/>
             </choices>
         </key>
-        <!-- Local selection counters, separate for the source and target pickers. -->
-        <key name="source-language-usage" type="a{su}">
-            <default>{}</default>
-        </key>
-        <key name="target-language-usage" type="a{su}">
-            <default>{}</default>
-        </key>
-        <!-- Versioned storage: rolling seven-day events plus last-use history. -->
+        <!-- Recent selection timestamps and last use, separate for each picker. -->
         <key name="source-language-history" type="s">
             <default>'{}'</default>
         </key>
@@ -214,7 +206,7 @@
         <key name="setup-complete" type="b">
             <default>false</default>
         </key>
-        <key name="keybinding-translate-clipboard" type="as">
+        <key name="translate-anywhere-quick-translate" type="as">
             <default>[]</default>
             <summary>Quick Translate shortcut</summary>
             <description>Shortcut to copy the active text selection and translate it in a floating popup</description>

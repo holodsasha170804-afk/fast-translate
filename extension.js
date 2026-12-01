@@ -25,7 +25,7 @@
 import {SpeechController} from './speech.js';
 import {canSpeak} from './speech-helper.js';
 import {LanguagePicker} from './language-picker.js';
-import {languageOptions, providerLanguageCode, rankLanguageOptions, recordLanguageUse, parseLanguageHistory, removeFrequentLanguage} from './language-data.js';
+import {languageOptions, providerLanguageCode, rankLanguageOptions, recordLanguageUse, removeFrequentLanguage} from './language-data.js';
 
 import Gio from "gi://Gio";
 import Clutter from "gi://Clutter";
@@ -61,7 +61,7 @@ function getClipboard() {
     return St.Clipboard.get_default();
 }
 
-const SHORTCUT_SETTING_KEY = "keybinding-translate-clipboard";
+const SHORTCUT_SETTING_KEY = "translate-anywhere-quick-translate";
 // Linux evdev keycodes (input-event-codes.h) for the physical Ctrl+C keys.
 const EVDEV_KEY_LEFTCTRL = 29;
 const EVDEV_KEY_C = 46;
@@ -326,7 +326,7 @@ var TranslateAnywhere = GObject.registerClass(
             /* Init */
             this._settingsChanged();
             this._settingsChangedId = this._settings.connect('changed', (settings, key) => {
-                if (key === 'interface-language' || key.endsWith('-language-usage') || key.endsWith('-language-history')) return;
+                if (key === 'interface-language' || key.endsWith('-language-history')) return;
                 this._settingsChanged();
             });
 
@@ -1357,9 +1357,8 @@ var TranslateAnywhere = GObject.registerClass(
                 this._speech.stop(this.sourceSpeechBtn);
                 this._speech.stop(this.targetSpeechBtn);
                 this._settings.set_enum(isSource ? 'source-lang' : 'target-lang', option.index);
-                const usageKey = isSource ? 'source-language-usage' : 'target-language-usage';
                 const historyKey = isSource ? 'source-language-history' : 'target-language-history';
-                const usage = parseLanguageHistory(this._settings.get_string(historyKey), this._settings.get_value(usageKey).deep_unpack());
+                const usage = this._settings.get_string(historyKey);
                 this._settings.set_string(historyKey, JSON.stringify(recordLanguageUse(usage, option.code)));
                 this._detectedSource = null;
                 this._trackIdle(() => {
@@ -1368,16 +1367,14 @@ var TranslateAnywhere = GObject.registerClass(
                 });
             };
             const order = isSource => options => {
-                const usage = parseLanguageHistory(this._settings.get_string(isSource ? 'source-language-history' : 'target-language-history'),
-                    this._settings.get_value(isSource ? 'source-language-usage' : 'target-language-usage').deep_unpack());
+                const usage = this._settings.get_string(isSource ? 'source-language-history' : 'target-language-history');
                 const locale = (interfaceText.language === 'system' ? GLib.get_language_names()[0] : interfaceText.language).split('.')[0].split('@')[0].replace('_', '-');
                 return rankLanguageOptions(options, usage, name => localizeLanguageName(name, _),
                     locale === 'C' ? 'en' : locale);
             };
             const remove = isSource => option => {
                 const historyKey = isSource ? 'source-language-history' : 'target-language-history';
-                const usageKey = isSource ? 'source-language-usage' : 'target-language-usage';
-                const history = parseLanguageHistory(this._settings.get_string(historyKey), this._settings.get_value(usageKey).deep_unpack());
+                const history = this._settings.get_string(historyKey);
                 this._settings.set_string(historyKey, JSON.stringify(removeFrequentLanguage(history, option.code)));
             };
             this.sourcePicker = new LanguagePicker(this._languageMenuManager, _, name => localizeLanguageName(name, _), option => select(true, option), order(true), remove(true));

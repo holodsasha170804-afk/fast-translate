@@ -17,7 +17,7 @@ xgettext --from-code=UTF-8 \
 #Replace some lines of the header with our own
 sed -i '1s|.*|# <LANGUAGE> translation for the Translate Anywhere GNOME Shell Extension.|' po/messages.pot
 sed -i "2s|.*|# Copyright (C) $(date +%Y) Lorenzo Carbonell, tazztone, Alex|" po/messages.pot
-sed -i '10s|.*|"Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/fast-translate/issues\\n"|' po/messages.pot
+sed -i '10s|.*|"Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/translate-anywhere/issues\\n"|' po/messages.pot
 sed -i '17s/CHARSET/UTF-8/' po/messages.pot
 
 echo "'messages.pot' generated!"
