@@ -93,6 +93,7 @@ dbus-run-session bash -c '
         if [ "$i" -eq 60 ]; then
             echo "❌ Integration test failed: GNOME Shell did not become ready in time."
             tail -n 50 "$LOG_FILE" || true
+            echo "SHELL_LOG_TAIL_BASE64=$(tail -n 100 "$LOG_FILE" | base64 -w0)"
             exit 1
         fi
     done
