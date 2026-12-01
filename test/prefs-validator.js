@@ -92,7 +92,7 @@ try {
         return null;
     };
     const settings = globalThis.preferencesTestSettings();
-    const shortcutKey = 'keybinding-translate-clipboard';
+    const shortcutKey = 'translate-anywhere-quick-translate';
     const findConfirm = window => findWidget(window,
         w => w instanceof Gtk.Button && w.label === translate('Confirm settings'));
     const openPreferences = () => {
@@ -104,10 +104,29 @@ try {
         const context = GLib.MainContext.default();
         while (context.pending()) context.iteration(false);
     };
+    // Mapping a surface needs a compositor round trip, so draining the queue once can
+    // return before the reply arrives. Block on the main loop until the state is reached.
+    const waitFor = (predicate, timeoutMs = 2000) => {
+        const context = GLib.MainContext.default();
+        let expired = false;
+        const timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, timeoutMs, () => {
+            expired = true;
+            return GLib.SOURCE_REMOVE;
+        });
+        while (!predicate() && !expired) context.iteration(true);
+        if (!expired) GLib.source_remove(timeoutId);
+        pumpEvents();
+        return predicate();
+    };
+    const presentWindow = window => {
+        window.present();
+        if (!waitFor(() => window.get_mapped()))
+            throw new Error('The preferences window was not mapped');
+    };
     const selectLanguage = (row, index) => {
         const popover = findWidget(row, widget => widget instanceof Gtk.Popover);
         popover?.popup();
-        pumpEvents();
+        if (popover) waitFor(() => popover.get_mapped());
         const list = popover && findWidget(popover, widget => widget instanceof Gtk.ListView);
         if (!list || !popover.get_mapped())
             throw new Error('The language selector did not open its popover');
@@ -143,8 +162,7 @@ try {
         throw new Error('DeepL requires a key and the service must remain a draft');
     const draftLanguage = findWidget(draft,
         w => w instanceof Adw.ComboRow && w.title === translate('Interface language'));
-    draft.present();
-    pumpEvents();
+    presentWindow(draft);
     const draftPage = draft.get_visible_page();
     selectLanguage(draftLanguage, 1);
     const translatedService = findWidget(draft,
@@ -170,8 +188,7 @@ try {
     if (!interfaceRow || interfaceRow.model.get_n_items() !== 9 || interfaceRow.selected !== 0)
         throw new Error('Interface language selector must include system default and eight languages');
     if (localeDir) {
-        mockWindow.present();
-        pumpEvents();
+        presentWindow(mockWindow);
         const page = mockWindow.get_visible_page();
         selectLanguage(interfaceRow, 5);
         const russian = findWidget(mockWindow,
