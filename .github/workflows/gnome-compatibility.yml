@@ -1,0 +1,80 @@
+name: GNOME compatibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: GNOME ${{ matrix.gnome }} (Fedora ${{ matrix.fedora }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fedora: 39
+            gnome: 45
+            archived: true
+          - fedora: 41
+            gnome: 47
+            archived: true
+          - fedora: 44
+            gnome: 50
+            archived: false
+    container:
+      image: fedora:${{ matrix.fedora }}
+      options: --privileged
+    env:
+      XDG_RUNTIME_DIR: /tmp/fast-translate-runtime
+      FAST_TRANSLATE_GTK_TESTS: 1
+    steps:
+      - name: Configure archived Fedora repositories
+        if: matrix.archived
+        shell: bash
+        run: |
+          rm -f /etc/yum.repos.d/fedora*.repo
+          printf '%s\n' \
+            '[fedora]' \
+            'name=Fedora $releasever' \
+            'baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/releases/$releasever/Everything/$basearch/os/' \
+            'enabled=1' \
+            'gpgcheck=0' \
+            '[updates]' \
+            'name=Fedora $releasever updates' \
+            'baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/updates/$releasever/Everything/$basearch/' \
+            'enabled=1' \
+            'gpgcheck=0' > /etc/yum.repos.d/archive.repo
+
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          dnf install -y \
+            dbus-daemon \
+            gettext \
+            git \
+            glib2 \
+            gnome-shell \
+            mesa-dri-drivers \
+            nodejs \
+            npm \
+            procps-ng \
+            python3
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+
+      - uses: actions/checkout@v4
+
+      - name: Verify GNOME version
+        shell: bash
+        run: |
+          actual="$(gnome-shell --version | sed -E 's/.* ([0-9]+)(\..*)?$/\1/')"
+          test "$actual" = "${{ matrix.gnome }}"
+
+      - name: Run integration suite
+        shell: bash
+        run: npm run test:integration

@@ -2624,8 +2624,16 @@ class FloatingTranslationWindow {
             try { this.actor.disconnect(this._allocationId); } catch (e) {}
             this._allocationId = null;
         }
-        this._destLabel = null;
-        this._destScroll = null;
+        // These actors also belong to the actor tree destroyed below, but keep
+        // their lifetime explicit for static analysis and release our refs now.
+        if (this._destLabel) {
+            this._destLabel.destroy();
+            this._destLabel = null;
+        }
+        if (this._destScroll) {
+            this._destScroll.destroy();
+            this._destScroll = null;
+        }
         if (this.overlay) {
             this.overlay.destroy();
             this.overlay = null;
