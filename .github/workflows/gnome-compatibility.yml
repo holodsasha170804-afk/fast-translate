@@ -69,6 +69,8 @@ jobs:
             python3-pip
           mkdir -p "$XDG_RUNTIME_DIR"
           chmod 700 "$XDG_RUNTIME_DIR"
+          mkdir -p /tmp/.X11-unix
+          chmod 1777 /tmp/.X11-unix
           mkdir -p /run/dbus
           dbus-daemon --system --fork --nopidfile
           rmdir /run/systemd/seats
