@@ -84,6 +84,11 @@ dbus-run-session bash -c '
     }
     trap cleanup EXIT INT TERM
 
+    print_shell_log_tail() {
+        tail -n 100 "$LOG_FILE" || true
+        echo "SHELL_LOG_TAIL_BASE64=$(tail -n 100 "$LOG_FILE" | base64 -w0)"
+    }
+
     echo "⏳ Waiting for GNOME Shell to initialize..."
     for i in $(seq 1 60); do
         if gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval "true" &>/dev/null; then
@@ -92,8 +97,7 @@ dbus-run-session bash -c '
         sleep 0.5
         if [ "$i" -eq 60 ]; then
             echo "❌ Integration test failed: GNOME Shell did not become ready in time."
-            tail -n 50 "$LOG_FILE" || true
-            echo "SHELL_LOG_TAIL_BASE64=$(tail -n 100 "$LOG_FILE" | base64 -w0)"
+            print_shell_log_tail
             exit 1
         fi
     done
@@ -112,12 +116,14 @@ dbus-run-session bash -c '
         if echo "$INFO" | grep -iq "State: *ERROR"; then
             echo "❌ Integration test failed: Extension loaded with ERROR status!"
             echo "$INFO"
+            print_shell_log_tail
             exit 1
         fi
         sleep 0.5
         if [ "$i" -eq 40 ]; then
             echo "❌ Integration test failed: Extension never reached ACTIVE state."
             echo "$INFO"
+            print_shell_log_tail
             exit 1
         fi
     done
