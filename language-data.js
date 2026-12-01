@@ -454,36 +454,30 @@ export function matchesLanguage(language, query, localizedName = '') {
 export const LANGUAGE_USAGE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 export const LANGUAGE_USAGE_FLOOR = 0.25;
 
-// Old lifetime counters have no dates. Keep them as historical entries, not
-// fictitious recent selections, and retain their order while all scores tie.
-export function parseLanguageHistory(serialized, legacy = {}, now = Date.now()) {
+export function parseLanguageHistory(serialized, now = Date.now()) {
     let raw;
     try { raw = typeof serialized === 'string' ? JSON.parse(serialized) : serialized; } catch { raw = {}; }
-    const normalize = input => Object.fromEntries(Object.entries(input ?? {}).flatMap(([key, value]) => {
+    return Object.fromEntries(Object.entries(raw ?? {}).flatMap(([key, entry]) => {
         if (key === 'AUTO' || !getLanguage(key)) return [];
-        const entry = typeof value === 'number' ? {lastUsed: 0, events: [], legacyCount: value} : value;
         if (!entry || typeof entry !== 'object') return [];
         const events = Array.isArray(entry.events) ? entry.events.filter(time =>
             Number.isSafeInteger(time) && time >= 0 && time <= now && now - time < LANGUAGE_USAGE_WINDOW_MS) : [];
-        const legacyCount = Number.isInteger(entry.legacyCount) && entry.legacyCount > 0 && entry.legacyCount <= 0xffffffff ? entry.legacyCount : 0;
-        if (entry.dismissed !== true && !events.length && !legacyCount && !(Number.isSafeInteger(entry.lastUsed) && entry.lastUsed > 0)) return [];
+        if (!events.length && !(Number.isSafeInteger(entry.lastUsed) && entry.lastUsed > 0)) return [];
         const lastUsed = Math.min(now, events.reduce((latest, time) => Math.max(latest, time),
             Math.max(0, Number.isSafeInteger(entry.lastUsed) ? entry.lastUsed : 0)));
-        return [[key, {lastUsed, events, legacyCount, ...(entry.dismissed === true ? {dismissed: true} : {})}]];
+        return [[key, {lastUsed, events}]];
     }));
-    const history = normalize(raw);
-    return Object.keys(history).length ? history : normalize(legacy);
 }
 
 // Only recent choices contribute frequency; an ever-used language keeps a floor.
 export function rankLanguageOptions(options, usage = {}, localize = name => name, locale, now = Date.now()) {
     const collator = new Intl.Collator(locale, {sensitivity: 'base'});
     const alphabet = (a, b) => collator.compare(localize(a.name), localize(b.name)) || a.code.localeCompare(b.code);
-    const history = parseLanguageHistory(usage, {}, now);
+    const history = parseLanguageHistory(usage, now);
     const score = code => history[code] ? LANGUAGE_USAGE_FLOOR + history[code].events.length : 0;
-    const frequent = options.filter(option => option.code !== 'AUTO' && history[option.code] && !history[option.code].dismissed)
+    const frequent = options.filter(option => history[option.code])
         .sort((a, b) => score(b.code) - score(a.code) || history[b.code].lastUsed - history[a.code].lastUsed ||
-            history[b.code].legacyCount - history[a.code].legacyCount || alphabet(a, b)).slice(0, 5);
+            alphabet(a, b)).slice(0, 5);
     const all = [
         ...options.filter(option => option.code === 'AUTO'),
         ...options.filter(option => option.code !== 'AUTO').sort(alphabet),
@@ -492,19 +486,17 @@ export function rankLanguageOptions(options, usage = {}, localize = name => name
 }
 
 export function recordLanguageUse(usage, code, now = Date.now()) {
-    const history = parseLanguageHistory(usage, {}, now);
+    const history = parseLanguageHistory(usage, now);
     if (code !== 'AUTO' && getLanguage(code)) {
-        const entry = history[code] && !history[code].dismissed ? history[code] : {lastUsed: 0, events: [], legacyCount: 0};
-        history[code] = {...entry, lastUsed: now, events: [...entry.events, now]};
+        const events = history[code]?.events ?? [];
+        history[code] = {lastUsed: now, events: [...events, now]};
     }
     return history;
 }
 
 export function removeFrequentLanguage(usage, code, now = Date.now()) {
-    const history = parseLanguageHistory(usage, {}, now);
-    // Keep a tombstone so migration from old counters cannot resurrect the entry.
-    if (code !== 'AUTO' && getLanguage(code))
-        history[code] = {lastUsed: 0, events: [], legacyCount: 0, dismissed: true};
+    const history = parseLanguageHistory(usage, now);
+    delete history[code];
     return history;
 }
 

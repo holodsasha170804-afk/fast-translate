@@ -85,8 +85,8 @@ export default class TranslateAnywherePreferences extends ExtensionPreferences {
         if (firstSetup) {
             // Stage edits until confirmation, including the suggested shortcut.
             settings.delay();
-            if (settings.get_user_value('keybinding-translate-clipboard') === null)
-                settings.set_strv('keybinding-translate-clipboard', ['<Control><Alt>e']);
+            if (settings.get_user_value('translate-anywhere-quick-translate') === null)
+                settings.set_strv('translate-anywhere-quick-translate', ['<Control><Alt>e']);
         }
 
         const supportStyles = new Gtk.CssProvider();
@@ -401,10 +401,10 @@ export default class TranslateAnywherePreferences extends ExtensionPreferences {
         shortcutRow.add_suffix(shortcutLabel);
 
         const updateShortcutLabel = () => {
-            shortcutLabel.accelerator = settings.get_strv('keybinding-translate-clipboard')[0] || '';
+            shortcutLabel.accelerator = settings.get_strv('translate-anywhere-quick-translate')[0] || '';
         };
         updateShortcutLabel();
-        watch('keybinding-translate-clipboard', updateShortcutLabel);
+        watch('translate-anywhere-quick-translate', updateShortcutLabel);
 
         shortcutRow.connect('activated', () => {
             shortcutRow.grab_focus();
@@ -446,14 +446,14 @@ export default class TranslateAnywherePreferences extends ExtensionPreferences {
             const mask = state & Gtk.accelerator_get_default_mod_mask();
 
             if (keyval === Gdk.KEY_Escape) {
-                settings.set_strv('keybinding-translate-clipboard', []);
+                settings.set_strv('translate-anywhere-quick-translate', []);
                 updateShortcutLabel();
                 return true;
             }
 
             // Bare BackSpace clears; Ctrl/Alt+BackSpace is a valid shortcut.
             if (keyval === Gdk.KEY_BackSpace && mask === 0) {
-                settings.set_strv('keybinding-translate-clipboard', []);
+                settings.set_strv('translate-anywhere-quick-translate', []);
                 updateShortcutLabel();
                 return true;
             }
@@ -468,7 +468,7 @@ export default class TranslateAnywherePreferences extends ExtensionPreferences {
             // Latin keyval of the same physical key, as GNOME Settings does.
             const accelName = Gtk.accelerator_name(latinKeyvalFor(controller, keyval, keycode), mask);
             if (accelName) {
-                settings.set_strv('keybinding-translate-clipboard', [accelName]);
+                settings.set_strv('translate-anywhere-quick-translate', [accelName]);
                 updateShortcutLabel();
                 return true;
             }

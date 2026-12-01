@@ -16,7 +16,7 @@ global.testRunnerPromise = (async () => {
         const ClutterModule = (await import("gi://Clutter")).default;
         const StModule = (await import("gi://St")).default;
         const setupSettings = ext.stateObj.getSettings();
-        const shortcutKey = 'keybinding-translate-clipboard';
+        const shortcutKey = 'translate-anywhere-quick-translate';
         const previousShortcut = setupSettings.get_user_value(shortcutKey);
         restoreSetup = () => {
             setupSettings.reset('setup-complete');
@@ -102,7 +102,7 @@ global.testRunnerPromise = (async () => {
             TOUCHED_KEYS = ['translation-service', 'source-lang', 'target-lang',
                 'url', 'apikey', 'floating-auto-copy', 'floating-background-mode',
                 'floating-background-toast', 'auto-paste', 'auto-translate', 'auto-copy',
-                'keybinding-translate-clipboard', 'notifications'];
+                'translate-anywhere-quick-translate', 'notifications'];
         }
         const _settingsSnapshot = {};
         for (const _k of TOUCHED_KEYS) {
@@ -184,7 +184,7 @@ global.testRunnerPromise = (async () => {
             _restoreSettingsSnapshot();
             return { success: false, error: 'Unsafe ship-state default: url=' + JSON.stringify(_def('url')) + ', must use https://' };
         }
-        const _kbDef = _def('keybinding-translate-clipboard');
+        const _kbDef = _def('translate-anywhere-quick-translate');
         if (!Array.isArray(_kbDef) || _kbDef.length !== 0) {
             _restoreSettingsSnapshot();
             return { success: false, error: 'Unexpected default shortcut: ' + JSON.stringify(_kbDef) };
@@ -548,7 +548,7 @@ global.testRunnerPromise = (async () => {
             if (remainingCopy.length !== 1 || remainingCopy[0].frequent || remainingCopy[0].check.opacity !== 255)
                 throw new Error('Full-list selection was not preserved after removing a favorite');
             if (sourcePicker.frequentGroup.visible) throw new Error('Empty favorites section stayed visible');
-            if (!JSON.parse(indicator._settings.get_string('source-language-history')).UK.dismissed)
+            if (JSON.parse(indicator._settings.get_string('source-language-history')).UK)
                 throw new Error('Favorite dismissal was not persisted');
             indicator._toggleLanguageSelector(true, false);
             indicator._toggleLanguageSelector(true, true);
@@ -1296,7 +1296,7 @@ global.testRunnerPromise = (async () => {
         // working translation — never a TypeError crash.
         {
             const GLib12 = GLibModule;
-            const DCONF_SRC = '/org/gnome/shell/extensions/fast-translate/source-lang';
+            const DCONF_SRC = '/org/gnome/shell/extensions/translate-anywhere/source-lang';
             const [okR12, outR12] = GLib12.spawn_sync(null, ['dconf', 'read', DCONF_SRC], null, GLib12.SpawnFlags.SEARCH_PATH, null);
             const savedSrc12 = okR12 ? new TextDecoder().decode(outR12).trim() : '';
             const origService12 = indicator._settings.get_enum('translation-service');

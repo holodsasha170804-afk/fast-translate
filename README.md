@@ -54,27 +54,38 @@ The deploy script builds and installs the extension for your user. It enables th
 
 After a fresh install or a reinstall following removal in the **Extensions** app, GNOME Shell may discover the installed files only at the next login. If the deploy script reports this, sign out of GNOME and sign back in, then run `bash scripts/reload.sh` to enable it. Use **Settings** at the bottom of the top-bar popup or open **Translate Anywhere** in the **Extensions** app to change preferences.
 
-The package is named `translate-anywhere@holodsasha170804-afk.github.io.shell-extension.zip`. If upgrading from a previous installation, disable it in Extensions before enabling Translate Anywhere. GNOME treats the new UUID as a separate extension. Both versions use the same path for saved settings.
+The package is named `translate-anywhere@holodsasha170804-afk.github.io.shell-extension.zip`.
 
 ## How to use
 
-On first enable, choose Google Translate or DeepL, review the languages and shortcut, and click **Confirm settings**. The setup window proposes <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>E</kbd>. You can change it or clear it to leave Quick Translate off. If you close the window before confirming, reopen **First-time setup** from the top-bar icon.
+### First-time setup
+
+The setup window opens automatically the first time you enable the extension. Choose Google Translate or DeepL, review the source and target languages, then click **Confirm settings**. If you choose DeepL, enter your API key before confirming.
+
+The setup window suggests <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>E</kbd> when no shortcut has been saved. Select the **Quick Translate Shortcut** row to enter a different combination, or press <kbd>Esc</kbd> in that row to clear it. A shortcut takes effect after you confirm. If you close the window early, open **First-time setup** from the top-bar icon to start again.
+
+To reopen the setup window with your saved settings, run these commands from the project directory. If `dconf` is missing on Ubuntu, install it with `sudo apt install dconf-cli`.
+
+```bash
+dconf reset /org/gnome/shell/extensions/translate-anywhere/setup-complete
+bash scripts/reload.sh
+```
 
 ### Translate selected text
 
 Select text in an app and press your confirmed shortcut. The translation appears in a floating popup near the pointer, while your app keeps focus. Change the keyboard shortcut in **Quick Translate** preferences.
 
-Enable **Run in Background** to copy the translation directly to your clipboard. Paste it with <kbd>Ctrl</kbd> + <kbd>V</kbd>. **Background Notification** controls whether GNOME shows the result in a notification.
+Enable **Auto Copy Popup Result** to copy the floating popup’s result automatically. **Run in Background** hides the popup and always copies the result. In background mode, **Background Notification** controls whether GNOME also shows the result in a notification.
 
 ### Translate from the top bar
 
-Choose **From** and **To** using searchable language menus. Search by a native or translated name, an English name, or a language code. The catalog includes 66 language variants; availability depends on Google Translate or DeepL. Auto detection is available only for the source language. If changing services makes a selection unavailable, the source resets to Auto and the target to English (US), only for the affected field. Existing supported selections are kept.
-
-Click the **Translate Anywhere** icon. Type or paste text, pick your languages, and select **Translate**. Turn on **Auto Paste** to load clipboard text when the popup opens, **Auto Translate** to translate as you type, or **Auto Copy** to copy the result automatically.
+Click the **Translate Anywhere** icon. Type or paste text, choose **From** and **To**, then select **Translate**. Turn on **Auto Paste from clipboard** to load clipboard text when the popup opens, **Auto Translate** to translate as you type, or **Auto Copy to clipboard** to copy the result automatically.
 
 ![Translate Anywhere top-bar demo showing text entry and the translated result](screenshots/translate-anywhere-panel-animated.gif)
 
-Language menus keep up to five frequently selected languages in a separate fixed section above the complete alphabetical list. A language remains in the full list and is marked as selected in both places. The frequent section is hidden until you make a selection. Ranking counts selections in the last seven days, plus a baseline weight of 0.25 for every previously used language. Old languages remain after inactivity, but one recent selection outranks inactive history. Equal scores prefer the most recently selected language. History is local and separate for source and target; earlier lifetime counters migrate as historical entries without inventing recent activity.
+Search the language menus by a native or translated name, an English name, or a language code. The catalog includes 66 language variants, with availability depending on the translation service. **Auto** is available for the source language. If you change services, any unsupported source selection falls back to **Auto** and any unsupported target selection falls back to **English (US)**.
+
+Language menus keep up to five frequently selected languages in a separate fixed section above the complete alphabetical list. A language remains in the full list and is marked as selected in both places. The frequent section is hidden until you make a selection. Ranking counts selections in the last seven days, plus a baseline weight of 0.25 for every previously used language. Old languages remain after inactivity, but one recent selection outranks inactive history. Equal scores prefer the most recently selected language. History is local and separate for source and target.
 
 Use the small cross beside a frequent language to remove it from that section without changing the selected language or the full list. Removal resets its ranking history and persists across restarts. Selecting it again from the full list starts a new history.
 
@@ -82,20 +93,22 @@ Use the small cross beside a frequent language to remove it from that section wi
 
 Click the speaker next to the original or translated text. Playback supports up to 500 Unicode characters. See [Requirements](#requirements) for the optional GStreamer packages needed for audio.
 
-## Translation services
+### Interface language
 
-Choose **General → Interface language** in preferences to use the system language or select English, German, Spanish, Dutch, Russian, French, Portuguese or Simplified Chinese. The panel updates immediately and keeps your text; reopen preferences to apply the language there. The default follows the GNOME session language. This setting affects only Translate Anywhere and is independent of the source and target languages selected for translation.
+Choose **General → Interface language** in preferences to follow the GNOME session language or select English, German, Spanish, Dutch, Russian, French, Portuguese or Simplified Chinese. The preferences window updates as you make the selection. The panel updates when the change is saved and keeps the text already entered. The translation languages are configured separately.
+
+## Translation services
 
 Translation and read aloud require an internet connection.
 
 | Service | Setup |
 | --- | --- |
-| **Google Translate** | Enabled by default, with no API key. It uses an unofficial endpoint that can rate-limit requests. If you get HTTP 429, try again later. |
+| **Google Translate** | Selected by default in first-time setup. It requires no API key and uses an unofficial endpoint that can rate-limit requests. If you get HTTP 429, try again later. |
 | **DeepL API Free or Pro** | Select **DeepL** in preferences and enter your [DeepL API key](https://developers.deepl.com/docs/getting-started/auth). The default URL is for API Free. For API Pro, set **DeepL → Advanced → API URL** to `https://api.deepl.com/v2/translate`. |
 
 ### Clipboard and privacy
 
-Quick Translate sends one <kbd>Ctrl</kbd> + <kbd>C</kbd> to the active app and reads the resulting clipboard text. Pasting in the top-bar popup reads the clipboard, as does opening the popup with **Auto Paste** enabled. Copy, Auto Copy, and background mode write the translation to it.
+Quick Translate reads the current clipboard text to detect a stale copy, then sends one <kbd>Ctrl</kbd> + <kbd>C</kbd> to the active app. When the copy succeeds, the selected text replaces the previous clipboard contents, even with automatic copying turned off. Quick Translate reads the selection from the clipboard. Pasting in the top-bar popup also reads the clipboard, as does opening the popup with **Auto Paste from clipboard** enabled. The copy buttons, automatic copying and background mode write the translation to it.
 
 Translation sends text to your selected provider. Read aloud uses Google’s online speech service, including when DeepL handles the translation. If the speech language is unknown, Google detects it from the text.
 
@@ -108,8 +121,8 @@ Run these commands from the project directory.
 | `npm run build` | Package the extension and run the static analyzer. |
 | `npm run apply` | Validate and install the current package, then reload it if GNOME has registered it. |
 | `npm run deploy` | Build and apply in one step. |
-| `npm test` | Run the fast suite. Requires GJS and a freshly built package. |
-| `npm run test:integration` | Run the integration suite in an isolated GNOME Shell session. |
+| `npm test` | Run unit, speech, GTK preferences, ZIP and localization checks. Requires GJS, a graphical session for GTK and a freshly built package. |
+| `npm run test:integration` | Run the integration suite in a nested GNOME Shell session with a private dconf database. |
 
 The build and install scripts stage files in temporary directories. Use them for all packaging and local installs. See [AGENTS.md](AGENTS.md) for development and testing details.
 
