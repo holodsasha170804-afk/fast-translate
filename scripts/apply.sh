@@ -4,7 +4,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ZIP_NAME="fast-translate@tazztone.github.io.shell-extension.zip"
+EXTENSION_UUID="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["uuid"])' "$REPO_ROOT/metadata.json")"
+ZIP_NAME="$EXTENSION_UUID.shell-extension.zip"
 ZIP_PATH="$REPO_ROOT/$ZIP_NAME"
 
 if [ ! -f "$ZIP_PATH" ]; then

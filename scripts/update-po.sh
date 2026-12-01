@@ -11,7 +11,7 @@ promptNewTranslation() {
     if [[ "$reply" = "Y" ]] || [[ "$reply" = "y" ]] || [[ -z "$reply" ]]; then
       msginit --input=po/messages.pot --locale="$1" --output-file="po/$1.po"
       #Add copyright info
-      sed -i "2s/.*/# Copyright (C) $(date +%Y) Lorenzo Carbonell/" "po/$1.po"
+      sed -i "2s/.*/# Copyright (C) $(date +%Y) Fast Translate contributors/" "po/$1.po"
     fi
   fi
 }
@@ -24,7 +24,7 @@ if [[ "$1" == "-l" ]]; then #Update / create one specific '.po' file
   #Check if a valid language code was given
   if [[ -f "po/$2.po" ]]; then
     echo -n "Updating '$2.po'"
-    msgmerge --previous -U "po/$2.po" po/messages.pot
+    msgmerge --no-fuzzy-matching --backup=none -U "po/$2.po" po/messages.pot
 
     echo -n "  "; msgfmt --check --verbose --output-file=/dev/null "po/$2.po"
   else
@@ -35,7 +35,7 @@ elif [[ "$1" == "-a" ]]; then #Update all '.po' files
     #Handle no .po files
     [[ -e "$file" ]] || { echo -e "\nERROR: No .po files found, exiting."; exit 1; }
     echo -n "Updating '$file'"
-    msgmerge --previous -U "$file" po/messages.pot
+    msgmerge --no-fuzzy-matching --backup=none -U "$file" po/messages.pot
 
     echo -n "  "; msgfmt --check --verbose --output-file=/dev/null "$file"
   done

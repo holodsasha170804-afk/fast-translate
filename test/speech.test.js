@@ -37,4 +37,6 @@ assert.equal(speechChunks(unicodePunctuation)[0], '字'.repeat(85) + '。');
 assert.equal(speechLanguage('AUTO'), null);
 assert.equal(speechLanguage('ZH-TW'), 'zh-TW');
 assert.equal(speechLanguage('PT-BR'), 'pt');
+assert.equal(speechLanguage('PT-PT'), 'pt');
+assert.equal(speechLanguage('NB'), 'no');
 console.log('Speech limits, Unicode, chunking and languages passed');

@@ -1,5 +1,5 @@
 /**
-  * Pure helper functions for Translate Assistant.
+  * Pure helper functions for Fast Translate.
   * These functions do not rely on GJS-specific window manager APIs and can be tested in Node.js.
   */
 
@@ -8,9 +8,12 @@
  * @param {string} description - The language description string from preferences
  * @returns {string|null} The country code or null
  */
+
+import {getLanguage, languageFlag} from './language-data.js';
 export function parseCountryCode(description) {
     if (!description) return null;
-    const regex = /^[^(]*\(([^)]*)\)$/;
+    // Localized names may contain parentheses, e.g. "Englisch (USA) (EN-US)".
+    const regex = /\(([^()]*)\)$/;
     let m = regex.exec(description);
     if (m && m.length > 1) {
         return m[1];
@@ -49,6 +52,8 @@ export function buildRequestQuery(params) {
  */
 export function getFlagEmoji(countryCode) {
     if (!countryCode) return "";
+    const known = getLanguage(countryCode);
+    if (known?.country) return languageFlag(known);
     let code = countryCode.toUpperCase();
     if (code === 'AUTO') return "🌐";
     if (code.includes('-')) {
@@ -86,9 +91,9 @@ export function getFlagEmoji(countryCode) {
  * @param {string} langCode - The ISO country/language code
  * @returns {string} The formatted label text
  */
-export function formatLanguageLabel(langCode) {
+export function formatLanguageLabel(langCode, autoLabel = 'Auto') {
     if (!langCode) return "";
-    if (langCode.toUpperCase() === 'AUTO') return "🌐 Auto";
+    if (langCode.toUpperCase() === 'AUTO') return `🌐 ${autoLabel}`;
     const flag = getFlagEmoji(langCode);
     return flag ? `${flag} ${langCode}` : langCode;
 }
@@ -106,6 +111,88 @@ export function parseLanguageName(description) {
         return description.substring(0, idx).trim();
     }
     return description;
+}
+
+/** Translate display names only; schema nicks and provider codes stay stable.
+ * The injected gettext keeps these helpers usable in Node and both GJS processes.
+ */
+export function localizeLanguageName(description, _ = text => text) {
+    const names = {
+        'Auto': _('Auto'),
+        'Bulgarian': _('Bulgarian'),
+        'Czech': _('Czech'),
+        'Danish': _('Danish'),
+        'German': _('German'),
+        'Greek': _('Greek'),
+        'English': _('English'),
+        'English British': _('English British'),
+        'English American': _('English American'),
+        'Spanish': _('Spanish'),
+        'Estonian': _('Estonian'),
+        'Finnish': _('Finnish'),
+        'French': _('French'),
+        'Hungarian': _('Hungarian'),
+        'Indonesian': _('Indonesian'),
+        'Italian': _('Italian'),
+        'Japanese': _('Japanese'),
+        'Lithuanian': _('Lithuanian'),
+        'Latvian': _('Latvian'),
+        'Dutch': _('Dutch'),
+        'Polish': _('Polish'),
+        'Portuguese': _('Portuguese'),
+        'Portuguese Brazilian': _('Portuguese Brazilian'),
+        'Romanian': _('Romanian'),
+        'Russian': _('Russian'),
+        'Slovak': _('Slovak'),
+        'Slovenian': _('Slovenian'),
+        'Swedish': _('Swedish'),
+        'Turkish': _('Turkish'),
+        'Chinese': _('Chinese'),
+        'Arabic': _('Arabic'),
+        'Ukrainian': _('Ukrainian'),
+        'Korean': _('Korean'),
+        'Norwegian Bokmål': _('Norwegian Bokmål'),
+        'Hebrew': _('Hebrew'),
+        'Thai': _('Thai'),
+        'Vietnamese': _('Vietnamese'),
+        'Hindi': _('Hindi'),
+        'Bengali': _('Bengali'),
+        'Persian': _('Persian'),
+        'Urdu': _('Urdu'),
+        'Tamil': _('Tamil'),
+        'Telugu': _('Telugu'),
+        'Marathi': _('Marathi'),
+        'Gujarati': _('Gujarati'),
+        'Kannada': _('Kannada'),
+        'Malayalam': _('Malayalam'),
+        'Punjabi': _('Punjabi'),
+        'Swahili': _('Swahili'),
+        'Afrikaans': _('Afrikaans'),
+        'Albanian': _('Albanian'),
+        'Belarusian': _('Belarusian'),
+        'Bosnian': _('Bosnian'),
+        'Catalan': _('Catalan'),
+        'Croatian': _('Croatian'),
+        'Icelandic': _('Icelandic'),
+        'Irish': _('Irish'),
+        'Macedonian': _('Macedonian'),
+        'Malay': _('Malay'),
+        'Serbian': _('Serbian'),
+        'Armenian': _('Armenian'),
+        'Azerbaijani': _('Azerbaijani'),
+        'Georgian': _('Georgian'),
+        'Kazakh': _('Kazakh'),
+        'Uzbek': _('Uzbek'),
+        'Chinese Traditional': _('Chinese Traditional'),
+    };
+    const name = parseLanguageName(description);
+    return Object.hasOwn(names, name) ? names[name] : name;
+}
+
+export function localizeLanguageDescription(description, translate) {
+    const name = localizeLanguageName(description, translate);
+    const code = parseCountryCode(description);
+    return code ? `${name} (${code})` : name;
 }
 
 

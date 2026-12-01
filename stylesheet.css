@@ -1,4 +1,4 @@
-/* Modern styling for Translate Assistant */
+/* Modern styling for Fast Translate */
 
 .translate-container {
     padding: 4px;
@@ -7,26 +7,39 @@
 
 /* Language Selection Header */
 .translate-lang-row {
-    spacing: 8px;
+    spacing: 10px;
+}
+
+.translate-lang-field {
+    spacing: 6px;
+    width: 200px;
+}
+
+.translate-lang-caption {
+    color: #dddddf;
+    font-size: 14px;
+    font-weight: normal;
 }
 
 .translate-lang-label {
-    font-weight: bold;
-    font-size: 16px;
+    font-weight: normal;
+    font-size: 15px;
     color: #e0e0e0;
-    padding: 6px 14px;
-    background-color: rgba(255, 255, 255, 0.05);
+    padding: 7px 10px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 8px;
-    min-width: 72px;
-    text-align: center;
+    min-width: 150px;
+    text-align: left;
 }
 
 .translate-swap-button {
     font-size: 16px;
-    border-radius: 40px;
+    border-radius: 10px;
     background-color: rgba(255, 255, 255, 0.1);
     color: white;
-    padding: 4px 10px;
+    padding: 8px 10px;
+    margin-bottom: 1px;
     transition-duration: 0.2s;
 }
 
@@ -36,6 +49,11 @@
 
 .translate-swap-button:active {
     background-color: rgba(255, 255, 255, 0.3);
+}
+
+.translate-swap-glyph {
+    font-size: 20px;
+    min-width: 20px;
 }
 
 /* Entry Wrappers and Scrollable Text Areas */
@@ -48,9 +66,9 @@
 }
 
 .translate-scroll {
-    min-height: 72px;
+    min-height: 64px;
     max-height: 220px;
-    width: 420px;
+    width: 460px;
 }
 
 .translate-entry {
@@ -59,7 +77,7 @@
     padding: 2px;
     font-size: 16px;
     color: #ffffff;
-    min-height: 64px;
+    min-height: 56px;
 }
 
 .translate-entry.read-only {
@@ -146,7 +164,121 @@
 }
 .translate-lang-label:focus {
     box-shadow: none;
-    border: none;
+    border: 1px solid #ededed;
+}
+
+.translate-lang-label:active {
+    border-color: #ededed;
+}
+
+.translate-language-button-content,
+.translate-language-option-content {
+    spacing: 10px;
+}
+
+.translate-language-flag {
+    min-width: 24px;
+    font-size: 18px;
+}
+
+.translate-language-menu .popup-menu-content {
+    background-color: #303136;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.translate-language-menu .popup-menu-item {
+    padding: 0;
+}
+
+.translate-language-body {
+    width: 290px;
+    spacing: 6px;
+}
+
+.translate-language-search {
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #eeeeee;
+    font-size: 14px;
+}
+
+.translate-language-search:focus {
+    border-color: #90b9f0;
+}
+
+.translate-language-list {
+    max-height: 260px;
+    min-height: 32px;
+}
+
+.translate-language-rows {
+    spacing: 2px;
+}
+
+.translate-language-option {
+    padding: 5px 8px;
+    border-radius: 7px;
+    color: #eeeeee;
+    text-align: left;
+    font-size: 14px;
+}
+
+.translate-language-option:hover,
+.translate-language-option:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.translate-language-option:checked {
+    background-color: #3f5c86;
+}
+
+.translate-language-detail {
+    color: #bbbbc3;
+    font-size: 12px;
+}
+
+.translate-language-empty {
+    color: #bbbbc3;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.translate-language-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.translate-language-frequent {
+    spacing: 3px;
+}
+
+.translate-language-heading {
+    font-size: 12px;
+    color: #bbbbc3;
+    padding: 2px 8px;
+}
+
+.translate-language-frequent-row {
+    spacing: 3px;
+}
+
+.translate-language-remove {
+    padding: 3px;
+    margin-right: 2px;
+    border-radius: 5px;
+    color: #aaaaaf;
+}
+
+.translate-language-remove:hover,
+.translate-language-remove:focus {
+    background-color: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
 }
 
 /* Selector Panel Styles */

@@ -1,5 +1,5 @@
 /*
- * fast-translate@tazztone.github.io
+ * fast-translate@holodsasha170804-afk.github.io
  *
  * Copyright (c) 2022 Lorenzo Carbonell Cerezo <a.k.a. atareao>
  *
@@ -24,6 +24,8 @@
 
 import {SpeechController} from './speech.js';
 import {canSpeak} from './speech-helper.js';
+import {LanguagePicker} from './language-picker.js';
+import {languageOptions, providerLanguageCode, rankLanguageOptions, recordLanguageUse, parseLanguageHistory, removeFrequentLanguage} from './language-data.js';
 
 import Gio from "gi://Gio";
 import Clutter from "gi://Clutter";
@@ -35,12 +37,16 @@ import Meta from "gi://Meta";
 import Shell from "gi://Shell";
 import Soup from "gi://Soup?version=3.0";
 
-import { Extension, gettext as _ } from "resource:///org/gnome/shell/extensions/extension.js";
-import { parseCountryCode, buildRequestQuery, formatLanguageLabel, parseLanguageName, getFlagEmoji, isNonLatinXkbLayout } from "./translation-helper.js";
+import { Extension, gettext as systemGettext } from "resource:///org/gnome/shell/extensions/extension.js";
+import {InterfaceTranslations} from './interface-language.js';
+import { parseCountryCode, buildRequestQuery, formatLanguageLabel, localizeLanguageName, isNonLatinXkbLayout } from "./translation-helper.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 import { getInputSourceManager } from "resource:///org/gnome/shell/ui/status/keyboard.js";
+
+const interfaceText = new InterfaceTranslations(systemGettext);
+const _ = text => interfaceText.gettext(text);
 
 // Clipboard access is the core, user-visible purpose of this extension
 // (translate clipboard/pasted text, copy results back). Reads happen only on:
@@ -236,17 +242,13 @@ var FastTranslate = GObject.registerClass(
             this._inputTextChangedId = null;
             this._typingDebounceId = null;
             this._floatingWindow = null;
-            this.sourceSelector = null;
-            this.targetSelector = null;
             // Handler IDs for every widget signal, disconnected in destroy().
             this._menuOpenStateChangedId = null;
             this._autoPasteToggledId = null;
             this._autoTranslateToggledId = null;
             this._autoCopyToggledId = null;
             this._settingsMenuActivateId = null;
-            this._sourceLabelClickedId = null;
             this._swapBtnClickedId = null;
-            this._targetLabelClickedId = null;
             this._inputBtnPressId = null;
             this._inputKeyPressId = null;
             this._pasteBtnClickedId = null;
@@ -255,8 +257,6 @@ var FastTranslate = GObject.registerClass(
             this._copyBtnClickedId = null;
             // Pending one-shot idle sources, removed in destroy().
             this._idleSources = new Set();
-            // Dynamically created language-selector buttons ([actor, handlerId]).
-            this._langSelectorBtns = [];
 
             /* Icon indicator */
             let box = new St.BoxLayout();
@@ -299,6 +299,16 @@ var FastTranslate = GObject.registerClass(
                 this._settings.set_boolean('auto-copy', state);
             });
 
+            // Long translations must wrap without pushing switches out of the menu.
+            for (const item of [this.autoPasteSwitch, this.autoTranslateSwitch, this.autoCopySwitch]) {
+                item.label.x_expand = true;
+                const text = item.label.get_clutter_text();
+                text.set_single_line_mode(false);
+                text.set_line_wrap(true);
+                text.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR);
+                text.set_ellipsize(Pango.EllipsizeMode.NONE);
+            }
+
             /* Separator */
             this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
@@ -325,7 +335,8 @@ var FastTranslate = GObject.registerClass(
             /* Init */
             this._set_icon_indicator();
             this._settingsChanged();
-            this._settingsChangedId = this._settings.connect('changed', () => {
+            this._settingsChangedId = this._settings.connect('changed', (settings, key) => {
+                if (key === 'interface-language' || key.endsWith('-language-usage') || key.endsWith('-language-history')) return;
                 this._settingsChanged();
             });
 
@@ -346,7 +357,7 @@ var FastTranslate = GObject.registerClass(
                     this._speech.stop(this.targetSpeechBtn);
                     this._toggleLanguageSelector(true, false);
                 } else {
-                    if (this.autoPasteSwitch.state === true) {
+                    if (this.autoPasteSwitch.state === true && !this._restoringInterface) {
                         // User-gated read: only when "Auto Paste" is ON.
                         this._replaceInputFromClipboard();
                     }
@@ -439,17 +450,6 @@ var FastTranslate = GObject.registerClass(
             this._idleSources.clear();
         }
 
-        _disconnectLanguageSelectorButtons() {
-            for (const [btn, btnId] of this._langSelectorBtns) {
-                try {
-                    btn.disconnect(btnId);
-                } catch (e) {
-                    // Actor may already be destroyed with its parent; ignore.
-                }
-            }
-            this._langSelectorBtns = [];
-        }
-
         // Disconnect every widget signal connected in _init() and
         // _menuTranslationBlock(). Called from destroy() before super.destroy().
         _disconnectWidgetSignals() {
@@ -473,17 +473,9 @@ var FastTranslate = GObject.registerClass(
                 this.menu.disconnect(this._menuOpenStateChangedId);
                 this._menuOpenStateChangedId = null;
             }
-            if (this.sourceLabel && this._sourceLabelClickedId) {
-                this.sourceLabel.disconnect(this._sourceLabelClickedId);
-                this._sourceLabelClickedId = null;
-            }
             if (this.swapBtn && this._swapBtnClickedId) {
                 this.swapBtn.disconnect(this._swapBtnClickedId);
                 this._swapBtnClickedId = null;
-            }
-            if (this.targetLabel && this._targetLabelClickedId) {
-                this.targetLabel.disconnect(this._targetLabelClickedId);
-                this._targetLabelClickedId = null;
             }
             if (this.inputEntry && this._inputBtnPressId) {
                 this.inputEntry.disconnect(this._inputBtnPressId);
@@ -933,12 +925,20 @@ var FastTranslate = GObject.registerClass(
 
                 const targetLang = fromOrTo === true ? this._target_lang : this._source_lang;
                 const sourceLang = fromOrTo === true ? this._source_lang : this._target_lang;
+                const providerSource = providerLanguageCode(sourceLang, this._translation_service, true);
+                const providerTarget = providerLanguageCode(targetLang, this._translation_service, false);
+                if (!providerSource || !providerTarget) {
+                    this._showError(_('Language selection adjusted for the selected service.'));
+                    this._cancellable = null;
+                    this.translateBtn.label = _('Translate');
+                    return;
+                }
 
                 let message;
                 if (this._translation_service === 1) {
                     // Google Translate (Auth-Free)
-                    const sl = sourceLang === 'AUTO' ? 'auto' : sourceLang.toLowerCase();
-                    const tl = targetLang.toLowerCase();
+                    const sl = providerSource;
+                    const tl = providerTarget;
                     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t`;
 
                     const bodyObj = { q: fromText };
@@ -965,7 +965,7 @@ var FastTranslate = GObject.registerClass(
                     // DeepL
                     const bodyObj = {
                         text: [fromText],
-                        target_lang: targetLang,
+                        target_lang: providerTarget,
                         split_sentences: this._split_sentences ? "1" : "0",
                         preserve_formatting: !!this._preserve_formatting,
                     };
@@ -980,7 +980,7 @@ var FastTranslate = GObject.registerClass(
                     }
 
                     if (sourceLang && sourceLang !== 'AUTO') {
-                        bodyObj.source_lang = sourceLang;
+                        bodyObj.source_lang = providerSource;
                     }
 
                     if (this._formality && this._formality !== 'default') {
@@ -1047,7 +1047,7 @@ var FastTranslate = GObject.registerClass(
                             if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED) || e.code === Gio.IOErrorEnum.CANCELLED) {
                                 this._showError(_("Cancelled"));
                             } else {
-                                this._showError(`Error: ${e.message || e}`);
+                                this._showError(`${_("Error")}: ${e.message || e}`);
                             }
                             return;
                         }
@@ -1088,10 +1088,10 @@ var FastTranslate = GObject.registerClass(
                             } else if (message.status_code === 403) {
                                 this._showError(_("Auth failed (403): check API key and URL in settings"));
                             } else {
-                                this._showError(`Error: ${message.status_code}`);
+                                this._showError(`${_("Error")}: ${message.status_code}`);
                             }
                         } catch (e) {
-                            this._showError(`Error: ${e.message || e}`);
+                            this._showError(`${_("Error")}: ${e.message || e}`);
                         }
                     }
                 );
@@ -1204,8 +1204,8 @@ var FastTranslate = GObject.registerClass(
             let message;
             if (this._translation_service === 1) {
                 // Google Translate (Auth-Free)
-                const sl = this._source_lang === 'AUTO' ? 'auto' : this._source_lang.toLowerCase();
-                const tl = this._target_lang.toLowerCase();
+                const sl = providerLanguageCode(this._source_lang, 1, true);
+                const tl = providerLanguageCode(this._target_lang, 1, false);
                 const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t`;
 
                 const bodyObj = { q: fromText };
@@ -1227,13 +1227,13 @@ var FastTranslate = GObject.registerClass(
                 // DeepL
                 const bodyObj = {
                     text: [fromText],
-                    target_lang: this._target_lang,
+                    target_lang: providerLanguageCode(this._target_lang, 0, false),
                     split_sentences: this._split_sentences ? "1" : "0",
                     preserve_formatting: !!this._preserve_formatting,
                 };
 
                 if (this._source_lang && this._source_lang !== 'AUTO') {
-                    bodyObj.source_lang = this._source_lang;
+                    bodyObj.source_lang = providerLanguageCode(this._source_lang, 0, true);
                 }
 
                 if (this._formality && this._formality !== 'default') {
@@ -1285,7 +1285,7 @@ var FastTranslate = GObject.registerClass(
                             resBytes = session.send_and_read_finish(result);
                         } catch (e) {
                             if (!this._destroyed && !cancellable?.is_cancelled()) {
-                                Main.notify("Fast Translate", `Error: ${e.message || e}`);
+                                Main.notify("Fast Translate", `${_("Error")}: ${e.message || e}`);
                             }
                             settle();
                             return;
@@ -1315,10 +1315,10 @@ var FastTranslate = GObject.registerClass(
                             } else if (message.status_code === 403) {
                                 Main.notify("Fast Translate", _("Auth failed (403): check API key and URL in settings"));
                             } else {
-                                Main.notify("Fast Translate", `Error: ${message.status_code}`);
+                                Main.notify("Fast Translate", `${_("Error")}: ${message.status_code}`);
                             }
                         } catch (e) {
-                            Main.notify("Fast Translate", `Error: ${e.message || e}`);
+                            Main.notify("Fast Translate", `${_("Error")}: ${e.message || e}`);
                         } finally {
                             settle();
                         }
@@ -1326,7 +1326,7 @@ var FastTranslate = GObject.registerClass(
                 );
             } catch (e) {
                 if (!this._destroyed && !cancellable?.is_cancelled()) {
-                    Main.notify("Fast Translate", `Error: ${e.message || e}`);
+                    Main.notify("Fast Translate", `${_("Error")}: ${e.message || e}`);
                 }
                 settle();
             }
@@ -1348,6 +1348,7 @@ var FastTranslate = GObject.registerClass(
         }
 
         _queueAutoTranslation() {
+            if (this._restoringInterface) return;
             if (this._typingDebounceId) {
                 GLib.Source.remove(this._typingDebounceId);
                 this._typingDebounceId = null;
@@ -1403,76 +1404,76 @@ var FastTranslate = GObject.registerClass(
             });
             this.translationBlockContainer = container;
 
-            // 1. Language Row
-            let langRow = new St.BoxLayout({
-                vertical: false,
-                style_class: 'translate-lang-row',
-                x_align: Clutter.ActorAlign.CENTER
-            });
-             this.sourceLabel = new St.Button({
-                label: formatLanguageLabel(this._source_lang),
-                style_class: 'translate-lang-label',
-                reactive: true
-            });
-            this._sourceLabelClickedId = this.sourceLabel.connect('clicked', () => {
-                const isVisible = !!this.sourceSelector;
+            // Searchable language popovers keep the translation fields visible.
+            this._languageMenuManager = new PopupMenu.PopupMenuManager(this);
+            const select = (isSource, option) => {
+                this._speech.stop(this.sourceSpeechBtn);
+                this._speech.stop(this.targetSpeechBtn);
+                this._settings.set_enum(isSource ? 'source-lang' : 'target-lang', option.index);
+                const usageKey = isSource ? 'source-language-usage' : 'target-language-usage';
+                const historyKey = isSource ? 'source-language-history' : 'target-language-history';
+                const usage = parseLanguageHistory(this._settings.get_string(historyKey), this._settings.get_value(usageKey).deep_unpack());
+                this._settings.set_string(historyKey, JSON.stringify(recordLanguageUse(usage, option.code)));
+                this._detectedSource = null;
                 this._trackIdle(() => {
-                    if (this._destroyed) {
-                        return GLib.SOURCE_REMOVE;
-                    }
-                    this._toggleLanguageSelector(true, !isVisible);
+                    if (!this._destroyed) this._triggerTranslation();
                     return GLib.SOURCE_REMOVE;
                 });
-            });
-            this.swapBtn = new St.Button({
-                label: '⇄',
-                style_class: 'translate-swap-button',
-                reactive: true
-            });
+            };
+            const order = isSource => options => {
+                const usage = parseLanguageHistory(this._settings.get_string(isSource ? 'source-language-history' : 'target-language-history'),
+                    this._settings.get_value(isSource ? 'source-language-usage' : 'target-language-usage').deep_unpack());
+                const locale = (interfaceText.language === 'system' ? GLib.get_language_names()[0] : interfaceText.language).split('.')[0].split('@')[0].replace('_', '-');
+                return rankLanguageOptions(options, usage, name => localizeLanguageName(name, _),
+                    locale === 'C' ? 'en' : locale);
+            };
+            const remove = isSource => option => {
+                const historyKey = isSource ? 'source-language-history' : 'target-language-history';
+                const usageKey = isSource ? 'source-language-usage' : 'target-language-usage';
+                const history = parseLanguageHistory(this._settings.get_string(historyKey), this._settings.get_value(usageKey).deep_unpack());
+                this._settings.set_string(historyKey, JSON.stringify(removeFrequentLanguage(history, option.code)));
+            };
+            this.sourcePicker = new LanguagePicker(this._languageMenuManager, _, name => localizeLanguageName(name, _), option => select(true, option), order(true), remove(true));
+            this.targetPicker = new LanguagePicker(this._languageMenuManager, _, name => localizeLanguageName(name, _), option => select(false, option), order(false), remove(false));
+            this.sourceLabel = this.sourcePicker.button;
+            this.targetLabel = this.targetPicker.button;
+            const langRow = new St.BoxLayout({style_class: 'translate-lang-row', x_expand: true});
+            const field = (label, button) => {
+                const box = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'translate-lang-field'});
+                box.add_child(new St.Label({text: label, style_class: 'translate-lang-caption'}));
+                box.add_child(button);
+                return box;
+            };
+            this.swapBtn = new St.Button({style_class: 'translate-swap-button',
+                reactive: true, can_focus: true, track_hover: true, y_align: Clutter.ActorAlign.END,
+                child: new St.Label({text: '⇄', style_class: 'translate-swap-glyph'})});
             this._swapBtnClickedId = this.swapBtn.connect('clicked', () => {
-                if (this.sourceSelector || this.targetSelector) {
-                    this._trackIdle(() => {
-                        if (this._destroyed) {
-                            return GLib.SOURCE_REMOVE;
-                        }
-                        this._toggleLanguageSelector(true, false);
-                        return GLib.SOURCE_REMOVE;
-                    });
+                this._toggleLanguageSelector(true, false);
+                const source = this._source_lang;
+                const target = this._target_lang;
+                const detected = this._detectedSource?.text === this.inputEntry.get_text() ? this._detectedSource.language : null;
+                const newTarget = source === 'AUTO' ? detected?.toUpperCase() : source;
+                const targetOption = this._targetOptions.find(option => option.code === newTarget) ??
+                    this._targetOptions.find(option => option.code.split('-')[0] === newTarget?.split('-')[0]);
+                const sourceOption = this._sourceOptions.find(option => option.code === target);
+                if (!sourceOption || !targetOption) {
+                    this._showError(_('Translate text first to detect its language.'));
+                    return;
                 }
                 this._speech.stop(this.sourceSpeechBtn);
                 this._speech.stop(this.targetSpeechBtn);
-                this._outputLanguage = this._detectedSource?.language || this._source_lang;
+                const input = this.inputEntry.get_text();
+                const output = this.outputEntry.get_text();
+                this._settings.set_enum('source-lang', sourceOption.index);
+                this._settings.set_enum('target-lang', targetOption.index);
+                this.inputEntry.set_text(output);
+                this.outputEntry.set_text(input);
+                this._outputLanguage = targetOption.code;
                 this._detectedSource = null;
-                const oldTargetLang = this._target_lang;
-                this._target_lang = this._source_lang;
-                this._source_lang = oldTargetLang;
-                this.sourceLabel.label = formatLanguageLabel(this._source_lang);
-                this.targetLabel.label = formatLanguageLabel(this._target_lang);
-                
-                // Swap text in entry boxes
-                let inText = this.inputEntry.get_clutter_text().get_text();
-                let outText = this.outputEntry.get_clutter_text().get_text();
-                this.inputEntry.get_clutter_text().set_text(outText);
-                this.outputEntry.get_clutter_text().set_text(inText);
             });
-            this.targetLabel = new St.Button({
-                label: formatLanguageLabel(this._target_lang),
-                style_class: 'translate-lang-label',
-                reactive: true
-            });
-            this._targetLabelClickedId = this.targetLabel.connect('clicked', () => {
-                const isVisible = !!this.targetSelector;
-                this._trackIdle(() => {
-                    if (this._destroyed) {
-                        return GLib.SOURCE_REMOVE;
-                    }
-                    this._toggleLanguageSelector(false, !isVisible);
-                    return GLib.SOURCE_REMOVE;
-                });
-            });
-            langRow.add_child(this.sourceLabel);
+            langRow.add_child(field(_('From'), this.sourceLabel));
             langRow.add_child(this.swapBtn);
-            langRow.add_child(this.targetLabel);
+            langRow.add_child(field(_('To'), this.targetLabel));
             container.add_child(langRow);
 
             // 2. Input Box
@@ -1680,10 +1681,10 @@ var FastTranslate = GObject.registerClass(
                 return this.translateBtn.label === _("Cancel") ? _("Cancel translation") : _("Translate text");
             });
             this._addTooltip(this.sourceLabel, () => {
-                return _("Source language: ") + (this.sourceLabel.label || _("Auto"));
+                return _("Source language: ") + (this.sourcePicker.displayName || _("Auto"));
             });
             this._addTooltip(this.targetLabel, () => {
-                return _("Target language: ") + (this.targetLabel.label || "");
+                return _("Target language: ") + (this.targetPicker.displayName || "");
             });
 
             let menuItem = new PopupMenu.PopupBaseMenuItem({
@@ -1739,117 +1740,48 @@ var FastTranslate = GObject.registerClass(
         }
 
         _settingsChanged() {
+            if (this._repairingLanguagePair) return;
+            const service = this._settings.get_enum('translation-service');
+            const options = isSource => {
+                const key = this._settings.settings_schema.get_key(isSource ? 'source-lang' : 'target-lang');
+                return languageOptions(key.get_range().deep_unpack()[1].deep_unpack(), service, isSource);
+            };
+            this._sourceOptions = options(true);
+            this._targetOptions = options(false);
+            let adjusted = false;
+            this._repairingLanguagePair = true;
+            try {
+                for (const [key, choices, fallback] of [
+                    ['source-lang', this._sourceOptions, 'AUTO'],
+                    ['target-lang', this._targetOptions, 'EN-US'],
+                ]) {
+                    if (!choices.some(option => option.index === this._settings.get_enum(key))) {
+                        const replacement = choices.find(option => option.code === fallback);
+                        this._settings.set_enum(key, replacement.index);
+                        adjusted = true;
+                    }
+                }
+            } finally {
+                this._repairingLanguagePair = false;
+            }
             this._loadPreferences();
-            if (this.sourceLabel) {
-                this.sourceLabel.label = formatLanguageLabel(this._source_lang);
+            if (this._pickerService !== service) {
+                this._toggleLanguageSelector(true, false);
+                this.sourcePicker.setOptions(this._sourceOptions);
+                this.targetPicker.setOptions(this._targetOptions);
+                this._pickerService = service;
             }
-            if (this.targetLabel) {
-                this.targetLabel.label = formatLanguageLabel(this._target_lang);
-            }
+            this.sourcePicker.setSelected(this._source_lang);
+            this.targetPicker.setSelected(this._target_lang);
+            if (adjusted) this._showError(_('Language selection adjusted for the selected service.'));
         }
 
         _toggleLanguageSelector(isSource, show) {
-            if (show) {
-                // Hide input, middle row, and output
-                this.inputWrapper.visible = false;
-                this.middleRow.visible = false;
-                this.outputWrapper.visible = false;
-                
-                // Hide other selectors
-                this._disconnectLanguageSelectorButtons();
-                if (this.sourceSelector) {
-                    this.sourceSelector.destroy();
-                    this.sourceSelector = null;
-                }
-                if (this.targetSelector) {
-                    this.targetSelector.destroy();
-                    this.targetSelector = null;
-                }
-                
-                // Create new selector scroll view
-                const keyName = isSource ? 'source-lang' : 'target-lang';
-                const key = this._settings.settings_schema.get_key(keyName);
-                const enums = key.get_range().deep_unpack()[1].deep_unpack();
-                const selectedIndex = this._settings.get_enum(keyName);
-                
-                let selectorScroll = new St.ScrollView({
-                    style_class: 'translate-scroll translate-selector-scroll',
-                    hscrollbar_policy: St.PolicyType.NEVER,
-                    vscrollbar_policy: St.PolicyType.AUTOMATIC
-                });
-                
-                let scrollBox = new St.BoxLayout({
-                    vertical: true,
-                    x_expand: true,
-                    style_class: 'translate-selector-box'
-                });
-                
-                let colCount = 2;
-                let row = null;
-                enums.forEach((enumStr, index) => {
-                    if (index % colCount === 0) {
-                        row = new St.BoxLayout({
-                            vertical: false,
-                            x_expand: true,
-                            style_class: 'translate-lang-selector-row'
-                        });
-                        scrollBox.add_child(row);
-                    }
-                    
-                    const code = parseCountryCode(enumStr);
-                    const flag = getFlagEmoji(code);
-                    const name = parseLanguageName(enumStr);
-                    const buttonText = flag ? `${flag} ${name}` : name;
-                    
-                    let isSelected = (index === selectedIndex);
-                    let btn = new St.Button({
-                        label: buttonText,
-                        style_class: isSelected ? 'translate-lang-selector-btn selected' : 'translate-lang-selector-btn',
-                        x_expand: true,
-                        reactive: true
-                    });
-
-                    const btnId = btn.connect('clicked', () => {
-                        this._settings.set_enum(keyName, index);
-                        this._trackIdle(() => {
-                            if (this._destroyed) {
-                                return GLib.SOURCE_REMOVE;
-                            }
-                            this._toggleLanguageSelector(isSource, false);
-                            this._triggerTranslation();
-                            return GLib.SOURCE_REMOVE;
-                        });
-                    });
-                    this._langSelectorBtns.push([btn, btnId]);
-
-                    row.add_child(btn);
-                });
-                
-                selectorScroll.add_child(scrollBox);
-                this.translationBlockContainer.add_child(selectorScroll);
-                
-                if (isSource) {
-                    this.sourceSelector = selectorScroll;
-                } else {
-                    this.targetSelector = selectorScroll;
-                }
-            } else {
-                // Destroy selectors (buttons disconnect with their parent actor;
-                // drop tracked handler IDs first for balanced enable()/disable()).
-                this._disconnectLanguageSelectorButtons();
-                if (this.sourceSelector) {
-                    this.sourceSelector.destroy();
-                    this.sourceSelector = null;
-                }
-                if (this.targetSelector) {
-                    this.targetSelector.destroy();
-                    this.targetSelector = null;
-                }
-                
-                // Restore input, middle row, and output
-                this.inputWrapper.visible = true;
-                this.middleRow.visible = true;
-                this.outputWrapper.visible = true;
+            const picker = isSource ? this.sourcePicker : this.targetPicker;
+            if (show) picker?.menu.open();
+            else {
+                this.sourcePicker?.menu.close();
+                this.targetPicker?.menu.close();
             }
         }
 
@@ -1860,18 +1792,11 @@ var FastTranslate = GObject.registerClass(
             this._speech?.destroy();
             this._clearIdleSources();
             this._disconnectWidgetSignals();
-            this._disconnectLanguageSelectorButtons();
+            this.sourcePicker?.destroy();
+            this.targetPicker?.destroy();
             if (this._floatingWindow) {
                 this._floatingWindow.destroy();
                 this._floatingWindow = null;
-            }
-            if (this.sourceSelector) {
-                this.sourceSelector.destroy();
-                this.sourceSelector = null;
-            }
-            if (this.targetSelector) {
-                this.targetSelector.destroy();
-                this.targetSelector = null;
             }
             if (this._tooltips) {
                 this._tooltips.forEach(t => t.destroy());
@@ -1952,11 +1877,71 @@ export default class FastTranslateExtension extends Extension {
     }
 
     enable() {
+        this._localeSettings = this.getSettings();
+        interfaceText.setLanguage('system');
         this._indicator = new FastTranslate(this);
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
+        this._localeChangedId = this._localeSettings.connect('changed::interface-language', () => this._applyInterfaceLanguage());
+        this._applyInterfaceLanguage();
+    }
+
+    _refreshInterface() {
+        if (this._localeReloadId) return;
+        this._localeReloadId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._localeReloadId = null;
+            const old = this._indicator;
+            if (!old) return GLib.SOURCE_REMOVE;
+            const input = old.inputEntry.get_text(), output = old.outputEntry.get_text();
+            const open = old.menu.isOpen, detected = old._detectedSource, outputLanguage = old._outputLanguage;
+            old.destroy();
+            this._indicator = new FastTranslate(this);
+            Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
+            this._indicator._restoringInterface = true;
+            if (open) this._indicator.menu.open();
+            this._indicator.inputEntry.set_text(input);
+            this._indicator.outputEntry.set_text(output);
+            this._indicator._detectedSource = detected;
+            this._indicator._outputLanguage = outputLanguage;
+            this._indicator._restoringInterface = false;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _applyInterfaceLanguage() {
+        this._localeCancellable?.cancel();
+        const cancellable = new Gio.Cancellable();
+        this._localeCancellable = cancellable;
+        const language = this._localeSettings.get_string('interface-language');
+        const apply = (bytes, error = null) => {
+            if (cancellable.is_cancelled() || !this._localeSettings) return;
+            interfaceText.setLanguage(language, () => {
+                if (error) throw error;
+                return bytes;
+            });
+            this._refreshInterface();
+        };
+        if (language === 'system' || language === 'en') {
+            if (interfaceText.language !== language) apply(null);
+            return;
+        }
+        const file = this.dir.get_child('locale').get_child(language).get_child('LC_MESSAGES')
+            .get_child(`${this.metadata['gettext-domain']}.mo`);
+        file.load_contents_async(cancellable, (source, result) => {
+            try {
+                const [, bytes] = source.load_contents_finish(result);
+                apply(bytes);
+            } catch (error) {
+                if (!cancellable.is_cancelled()) apply(null, error);
+            }
+        });
     }
 
     disable() {
+        this._localeCancellable?.cancel();
+        this._localeCancellable = null;
+        if (this._localeReloadId) { GLib.Source.remove(this._localeReloadId); this._localeReloadId = null; }
+        if (this._localeChangedId) { this._localeSettings.disconnect(this._localeChangedId); this._localeChangedId = null; }
+        this._localeSettings = null;
         // Idempotent: enable() may have failed partway, or disable() may run twice.
         if (this._indicator) {
             this._indicator.destroy();
@@ -2324,7 +2309,7 @@ class FloatingTranslationWindow {
             style_class: 'translate-floating-header'
         });
         
-        let titleText = `${formatLanguageLabel(sourceLang)}  ➜  ${formatLanguageLabel(targetLang)}`;
+        let titleText = `${formatLanguageLabel(sourceLang, _("Auto"))}  ➜  ${formatLanguageLabel(targetLang, _("Auto"))}`;
         let title = new St.Label({
             text: titleText,
             style_class: 'translate-floating-title',

@@ -1,704 +1,964 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the fast-translate@tazztone.github.io package.
+# This file is distributed under the same license as the fast-translate@holodsasha170804-afk.github.io package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
+# Updated for Fast Translate, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: fast-translate@tazztone.github.io\n"
-"Report-Msgid-Bugs-To: https://github.com/tazztone/translate-assistant/"
+"Project-Id-Version: fast-translate@holodsasha170804-afk.github.io\n"
+"Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/fast-translate/"
 "issues\n"
-"POT-Creation-Date: 2026-10-01 17:35+0200\n"
-"PO-Revision-Date: 2022-02-25 17:55+0100\n"
-"Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
-"Language-Team: \n"
+"POT-Creation-Date: 2026-11-30 16:02+0100\n"
+"PO-Revision-Date: 2026-11-30 14:00+0100\n"
+"Last-Translator: Fast Translate contributors\n"
+"Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.0.1\n"
 
-#: extension.js:233
+#: extension.js:209
+msgid ""
+"Unable to read text. Check your connection, language support and GStreamer "
+"audio installation."
+msgstr ""
+"Voorlezen is niet mogelijk. Controleer de verbinding, taalondersteuning en "
+"GStreamer-audio-installatie."
+
+#: extension.js:278
 msgid "Auto Paste from clipboard"
-msgstr ""
+msgstr "Automatisch plakken vanuit klembord"
 
-#: extension.js:242 prefs.js:182
+#: extension.js:287 prefs.js:293
 msgid "Auto Translate"
-msgstr ""
+msgstr "Automatisch vertalen"
 
-#: extension.js:250
+#: extension.js:295
 msgid "Auto Copy to clipboard"
-msgstr ""
+msgstr "Automatisch naar klembord kopiëren"
 
-#: extension.js:261
+#: extension.js:316
 msgid "Settings"
-msgstr "Voorkeuren"
+msgstr "Instellingen"
 
-#: extension.js:289
+#: extension.js:343
 msgid "Automatically paste clipboard text when menu opens"
-msgstr ""
+msgstr "Klembordtekst automatisch plakken bij het openen van het menu"
 
-#: extension.js:290
+#: extension.js:344
 msgid "Translate input text automatically while typing"
-msgstr ""
+msgstr "Ingevoerde tekst automatisch vertalen tijdens het typen"
 
-#: extension.js:291
+#: extension.js:345
 msgid "Copy translation results to clipboard automatically"
-msgstr ""
+msgstr "Vertalingen automatisch naar het klembord kopiëren"
 
-#: extension.js:292
+#: extension.js:346
 msgid "Open extension preferences"
-msgstr ""
+msgstr "Instellingen van de uitbreiding openen"
 
-#: extension.js:686 extension.js:1304
+#: extension.js:743 extension.js:772
+msgid "Could not copy the selected text"
+msgstr "De geselecteerde tekst kon niet worden gekopieerd"
+
+#: extension.js:763
+msgid "Release the shortcut keys and try again"
+msgstr "Laat de sneltoetsen los en probeer het opnieuw"
+
+#: extension.js:857
+msgid "Select text and try again"
+msgstr "Selecteer tekst en probeer het opnieuw"
+
+#: extension.js:907 extension.js:1199
+#, javascript-format
+msgid "Text too long (max %d characters)"
+msgstr "Tekst te lang (maximaal %d tekens)"
+
+#: extension.js:923 extension.js:1681
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: extension.js:706 extension.js:748 extension.js:901 extension.js:937
-msgid "Invalid URL"
-msgstr ""
+#: extension.js:931 extension.js:1776
+msgid "Language selection adjusted for the selected service."
+msgstr "De taalkeuze is aangepast aan de geselecteerde dienst."
 
-#: extension.js:709 extension.js:751 extension.js:903 extension.js:939
-msgid "Error"
-msgstr ""
-
-#: extension.js:712 extension.js:754 extension.js:768 extension.js:791
-#: extension.js:810 extension.js:1214
+#: extension.js:933 extension.js:957 extension.js:977 extension.js:1008
+#: extension.js:1022 extension.js:1045 extension.js:1064 extension.js:1585
 msgid "Translate"
-msgstr ""
+msgstr "Vertalen"
 
-#: extension.js:794
-#, fuzzy
-#| msgid "Cancel"
+#: extension.js:951 extension.js:1002 extension.js:1217 extension.js:1261
+msgid "Invalid URL"
+msgstr "Ongeldige URL"
+
+#: extension.js:954 extension.js:1005 extension.js:1050 extension.js:1091
+#: extension.js:1094 extension.js:1219 extension.js:1263 extension.js:1288
+#: extension.js:1318 extension.js:1321 extension.js:1329
+msgid "Error"
+msgstr "Fout"
+
+#: extension.js:974 extension.js:1254
+msgid "DeepL URL must use https://"
+msgstr "De DeepL-URL moet beginnen met https://"
+
+#: extension.js:1048
 msgid "Cancelled"
-msgstr "Annuleren"
+msgstr "Geannuleerd"
 
-#: extension.js:828 extension.js:861
+#: extension.js:1082 extension.js:1137
 msgid "Translated"
+msgstr "Vertaald"
+
+#: extension.js:1087 extension.js:1314
+msgid "Rate-limited or blocked by Google Translate. Please try again later."
 msgstr ""
+"Google Translate beperkt of blokkeert de verzoeken. Probeer het later "
+"opnieuw."
 
-#: extension.js
+#: extension.js:1089 extension.js:1316
+msgid "Auth failed (403): check API key and URL in settings"
+msgstr ""
+"Authenticatie mislukt (403): controleer de API-sleutel en URL in de "
+"instellingen"
+
+#: extension.js:1460
+msgid "Translate text first to detect its language."
+msgstr "Vertaal eerst tekst om de taal te detecteren."
+
+#: extension.js:1474
+msgid "From"
+msgstr "Van"
+
+#: extension.js:1476
+msgid "To"
+msgstr "Naar"
+
+#: extension.js:1488
+msgid "Type or paste text..."
+msgstr "Typ of plak tekst…"
+
+#: extension.js:1617
+msgid "Translation will appear here..."
+msgstr "De vertaling verschijnt hier…"
+
+#: extension.js:1676
+msgid "Swap languages"
+msgstr "Talen omwisselen"
+
+#: extension.js:1677
+msgid "Paste from clipboard"
+msgstr "Plakken vanuit klembord"
+
+#: extension.js:1678
+msgid "Clear text"
+msgstr "Tekst wissen"
+
+#: extension.js:1679
+msgid "Copy translation to clipboard"
+msgstr "Vertaling naar klembord kopiëren"
+
+#: extension.js:1681
+msgid "Cancel translation"
+msgstr "Vertaling annuleren"
+
+#: extension.js:1681
+msgid "Translate text"
+msgstr "Tekst vertalen"
+
+#: extension.js:1684
+msgid "Source language: "
+msgstr "Brontaal: "
+
+#: extension.js:1684 extension.js:2285 translation-helper.js:121
+msgid "Auto"
+msgstr "Auto"
+
+#: extension.js:1687
+msgid "Target language: "
+msgstr "Doeltaal: "
+
+#: extension.js:1838
+msgid "Speech is available for text up to 500 characters"
+msgstr "Voorlezen is beschikbaar voor teksten tot 500 tekens"
+
+#: extension.js:1839
+msgid "Read aloud"
+msgstr "Voorlezen"
+
+#: extension.js:1839
+msgid "Stop reading"
+msgstr "Voorlezen stoppen"
+
+#: extension.js:1956 extension.js:1990
 msgid "Translating…"
-msgstr "Vertalen…"
+msgstr "Bezig met vertalen…"
 
-#: extension.js
-msgid "Still translating…"
-msgstr "Nog steeds aan het vertalen…"
-
-#: extension.js
-msgid "Translation timed out"
-msgstr "Vertaling duurde te lang"
-
-#: extension.js
+#: extension.js:1998
 msgid "Retry"
 msgstr "Opnieuw proberen"
 
-#: extension.js:832 extension.js:979
-msgid "Rate-limited or blocked by Google Translate. Please try again later."
-msgstr ""
+#: extension.js:2173
+msgid "Still translating…"
+msgstr "Nog steeds bezig met vertalen…"
 
-#: extension.js:834 extension.js:981
-msgid "Auth failed (403): check API key and URL in settings"
-msgstr ""
+#: extension.js:2180
+msgid "Translation timed out"
+msgstr "Time-out bij vertalen"
 
-#: extension.js:1104
-msgid "Type or paste text..."
-msgstr ""
-
-#: extension.js:1245
-msgid "Translation will appear here..."
-msgstr ""
-
-#: extension.js:1299
-msgid "Swap languages"
-msgstr ""
-
-#: extension.js:1300
-msgid "Paste from clipboard"
-msgstr ""
-
-#: extension.js:1301
-msgid "Clear text"
-msgstr ""
-
-#: extension.js:1302
-msgid "Copy translation to clipboard"
-msgstr ""
-
-#: extension.js:1304
-msgid "Cancel translation"
-msgstr ""
-
-#: extension.js:1304
-msgid "Translate text"
-msgstr ""
-
-#: extension.js:1307
-msgid "Source language: "
-msgstr ""
-
-#: extension.js:1307
-msgid "Auto"
-msgstr ""
-
-#: extension.js:1310
-msgid "Target language: "
-msgstr ""
-
-#: extension.js:1694
+#: extension.js:2417
 msgid "Auto Copy"
-msgstr ""
+msgstr "Automatisch kopiëren"
 
-#: prefs.js:43
+#: language-picker.js:11
+msgid "Auto (detect)"
+msgstr "Automatisch"
+
+#: language-picker.js:12
+msgid "Remove from frequently used"
+msgstr "Verwijderen uit veelgebruikte talen"
+
+#: language-picker.js:38
+msgid "Search language…"
+msgstr "Taal zoeken…"
+
+#: language-picker.js:43
+msgid "Frequently used"
+msgstr "Veelgebruikt"
+
+#: language-picker.js:48
+msgid "All languages"
+msgstr "Alle talen"
+
+#: language-picker.js:54
+msgid "No languages found"
+msgstr "Geen talen gevonden"
+
+#: prefs.js:90
 msgid "Preferences"
-msgstr ""
+msgstr "Voorkeuren"
 
-#: prefs.js:50
+#: prefs.js:97
 msgid "General"
-msgstr ""
+msgstr "Algemeen"
 
-#: prefs.js:58
-#, fuzzy
-msgid "Translation Service"
-msgstr "Accustatusvoorkeuren"
-
-#: prefs.js:59
+#: prefs.js:98
 msgid "Google needs no key. DeepL needs an API key."
-msgstr ""
+msgstr "Google heeft geen sleutel nodig. DeepL vereist een API-sleutel."
 
-#: prefs.js:77
-msgid "Source Language"
-msgstr ""
+#: prefs.js:103
+msgid "Interface language"
+msgstr "Interfacetaal"
 
-#: prefs.js:78
-msgid "Default source language"
-msgstr ""
+#: prefs.js:104
+msgid "The panel updates immediately. Reopen preferences to apply here."
+msgstr "Het paneel wordt direct bijgewerkt. Open de voorkeuren opnieuw om de taal hier toe te passen."
 
-#: prefs.js:94
-msgid "Target Language"
-msgstr ""
-
-#: prefs.js:95
-msgid "Default target language"
-msgstr ""
-
-#: prefs.js:109
-msgid "DeepL"
-msgstr ""
-
-#: prefs.js:110
-msgid "API key and advanced options. Only used when DeepL is selected."
-msgstr ""
-
-#: prefs.js:116
-msgid "API Key"
-msgstr ""
+#: prefs.js:106
+msgid "System default"
+msgstr "Systeemtaal"
 
 #: prefs.js:124
+msgid "Translation Service"
+msgstr "Vertaaldienst"
+
+#: prefs.js:144
+msgid "Source Language"
+msgstr "Brontaal"
+
+#: prefs.js:145
+msgid "Default source language"
+msgstr "Standaardbrontaal"
+
+#: prefs.js:166
+msgid "Target Language"
+msgstr "Doeltaal"
+
+#: prefs.js:167
+msgid "Default target language"
+msgstr "Standaarddoeltaal"
+
+#: prefs.js:207
+msgid "DeepL"
+msgstr "DeepL"
+
+#: prefs.js:208
+msgid "API key and advanced options. Only used when DeepL is selected."
+msgstr "API-sleutel en geavanceerde opties. Alleen voor DeepL."
+
+#: prefs.js:214
+msgid "API Key"
+msgstr "API-sleutel"
+
+#: prefs.js:224
 msgid "Advanced"
-msgstr ""
+msgstr "Geavanceerd"
 
-#: prefs.js:125
+#: prefs.js:225
 msgid "URL, formality and formatting"
-msgstr ""
+msgstr "URL, formaliteit en opmaak"
 
-#: prefs.js:131
+#: prefs.js:231
 msgid "API URL"
-msgstr ""
+msgstr "API-URL"
 
-#: prefs.js:140
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:100
+#: prefs.js:239
+msgid "Default"
+msgstr "Standaard"
+
+#: prefs.js:239
+msgid "More formal"
+msgstr "Formeler"
+
+#: prefs.js:239
+msgid "Less formal"
+msgstr "Informeler"
+
+#: prefs.js:243
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:200
 msgid "Formality"
-msgstr ""
+msgstr "Formaliteit"
 
-#: prefs.js:141
+#: prefs.js:244
 msgid "Prefer formal or informal wording"
-msgstr ""
+msgstr "Voorkeur voor formele of informele formuleringen"
 
-#: prefs.js:154
+#: prefs.js:259
 msgid "Split Sentences"
-msgstr ""
+msgstr "Zinnen splitsen"
 
-#: prefs.js:155
+#: prefs.js:260
 msgid "Split input into sentences before translating"
-msgstr ""
+msgstr "Invoer vóór het vertalen in zinnen splitsen"
 
-#: prefs.js:161
-#, fuzzy
+#: prefs.js:268
 msgid "Preserve Formatting"
-msgstr "Meer informatie"
+msgstr "Opmaak behouden"
 
-#: prefs.js:162
+#: prefs.js:269
 msgid "Keep capitalization, spacing and newlines"
-msgstr ""
+msgstr "Hoofdletters, spaties en regeleinden behouden"
 
-#: prefs.js:169
+#: prefs.js:276
 msgid "Panel Popup"
-msgstr ""
+msgstr "Menu in de bovenbalk"
 
-#: prefs.js:170
+#: prefs.js:277
 msgid "What happens when the top-bar popup opens."
-msgstr ""
-
-#: prefs.js:175
-msgid "Auto Paste"
-msgstr ""
-
-#: prefs.js:176
-msgid "Fill input with clipboard when popup opens"
-msgstr ""
-
-#: prefs.js:183 prefs.js:463
-msgid "Translate while typing"
-msgstr ""
-
-#: prefs.js:189
-msgid "Auto Copy Result"
-msgstr ""
-
-#: prefs.js:190
-msgid "Copy panel result to clipboard"
-msgstr ""
-
-#: prefs.js:249
-msgid "Auto Copy Popup Result"
-msgstr ""
-
-#: prefs.js:250
-msgid "Copy popup result to clipboard"
-msgstr ""
-
-#: prefs.js:256
-msgid "Run in Background"
-msgstr ""
-
-#: prefs.js:257
-msgid "Translate without showing the popup. The result is always copied."
-msgstr ""
-
-#: prefs.js:263
-msgid "Background Notification"
-msgstr ""
-
-#: prefs.js:264
-msgid "Show the result in a notification when running in background"
-msgstr ""
+msgstr "Wat er gebeurt bij het openen van het menu in de bovenbalk."
 
 #: prefs.js:284
-msgid "System"
-msgstr ""
+msgid "Auto Paste"
+msgstr "Automatisch plakken"
 
-#: prefs.js:289
-msgid "Panel Notification"
-msgstr ""
+#: prefs.js:285
+msgid "Fill input with clipboard when popup opens"
+msgstr "Bij het openen tekst uit het klembord invoegen"
 
-#: prefs.js:290
-msgid "Also show a notification when a panel translation finishes"
-msgstr ""
+#: prefs.js:294 prefs.js:656
+msgid "Translate while typing"
+msgstr "Vertalen tijdens het typen"
 
-#: prefs.js:313
+#: prefs.js:302
+msgid "Auto Copy Result"
+msgstr "Resultaat automatisch kopiëren"
+
+#: prefs.js:303
+msgid "Copy panel result to clipboard"
+msgstr "Resultaat uit het menu naar het klembord kopiëren"
+
+#: prefs.js:310
+msgid "Quick Translate"
+msgstr "Snel vertalen"
+
+#: prefs.js:311
+msgid ""
+"Select text in any application, then use the shortcut to copy and translate "
+"it."
+msgstr ""
+"Selecteer tekst in een toepassing en gebruik de sneltoets om die te kopiëren "
+"en te vertalen."
+
+#: prefs.js:316
+msgid "Quick Translate Shortcut"
+msgstr "Sneltoets voor snel vertalen"
+
+#: prefs.js:317 prefs.js:345
+msgid ""
+"Click this row, then press keys to set the shortcut. Press Esc to clear it."
+msgstr ""
+"Klik op deze rij en druk op de gewenste toetsen. Druk op Esc om de sneltoets "
+"te wissen."
+
+#: prefs.js:333
 msgid "None"
-msgstr ""
+msgstr "Geen"
 
-#: prefs.js:329
+#: prefs.js:346
 msgid "Press keys now, Esc to clear…"
 msgstr "Druk nu op toetsen, Esc om te wissen…"
 
-#: prefs.js:393
-msgid "About"
-msgstr "Over"
+#: prefs.js:413
+msgid "Auto Copy Popup Result"
+msgstr "Resultaat uit pop-up automatisch kopiëren"
 
-#: prefs.js:399
-msgid "Extension Details"
-msgstr ""
+#: prefs.js:414
+msgid "Copy popup result to clipboard"
+msgstr "Resultaat uit pop-up naar het klembord kopiëren"
 
-#: prefs.js:404
-msgid "Version"
-msgstr "Versie"
-
-#: prefs.js:410
-msgid "Author"
-msgstr ""
-
-#: prefs.js:416
-msgid "Description"
-msgstr ""
+#: prefs.js:422
+msgid "Run in Background"
+msgstr "Op de achtergrond uitvoeren"
 
 #: prefs.js:423
-msgid "Links and Support"
-msgstr ""
+msgid "Translate without showing the popup. The result is always copied."
+msgstr "Vertalen zonder pop-up. Het resultaat wordt altijd gekopieerd."
 
-#: prefs.js:428
-msgid "Project Homepage"
-msgstr ""
+#: prefs.js:431
+msgid "Background Notification"
+msgstr "Achtergrondmelding"
 
-#: prefs.js:443
+#: prefs.js:432
+msgid "Show the result in a notification when running in background"
+msgstr "Het resultaat als melding tonen bij uitvoering op de achtergrond"
+
+#: prefs.js:445
+msgid "System"
+msgstr "Systeem"
+
+#: prefs.js:452
+msgid "Panel Notification"
+msgstr "Melding vanuit het menu"
+
+#: prefs.js:453
+msgid "Also show a notification when a panel translation finishes"
+msgstr "Ook een melding tonen als een vertaling in het menu klaar is"
+
+#: prefs.js:461
+msgid "About"
+msgstr "Info"
+
+#: prefs.js:469
+msgid ""
+"Translate selected text in a floating popup or enter text in the GNOME top "
+"bar."
+msgstr ""
+"Vertaal geselecteerde tekst in een zwevend venster of voer tekst in via de "
+"GNOME-bovenbalk."
+
+#: prefs.js:496
+msgid "Support development"
+msgstr "Ontwikkeling steunen"
+
+#: prefs.js:515
+msgid "Enjoy Fast Translate?"
+msgstr "Bevalt Fast Translate?"
+
+#: prefs.js:521
+msgid ""
+"Support independent development and help make Fast Translate even better."
+msgstr ""
+"Steun onafhankelijke ontwikkeling en help Fast Translate nog beter te maken."
+
+#: prefs.js:528 prefs.js:535
 msgid "Buy me a coffee"
-msgstr "Doneren"
+msgstr "Trakteer op koffie"
 
-#: prefs.js:465
+#: prefs.js:540 prefs.js:544
+msgid "Show QR Code"
+msgstr "QR-code tonen"
+
+#: prefs.js:567
+msgid "Support Alex"
+msgstr "Alex steunen"
+
+#: prefs.js:586
+msgid "Buy Me a Coffee QR code for Alex"
+msgstr "Buy Me a Coffee-QR-code voor Alex"
+
+#: prefs.js:594
+msgid "Scan with your phone to support development."
+msgstr "Scan met uw telefoon om de ontwikkeling te steunen."
+
+#: prefs.js:621
+msgid "Project"
+msgstr "Project"
+
+#: prefs.js:622
+msgid "Maintainer"
+msgstr "Beheerder"
+
+#: prefs.js:623
+msgid "Source Code"
+msgstr "Broncode"
+
+#: prefs.js:624
+msgid "User Guide"
+msgstr "Handleiding"
+
+#: prefs.js:624
+msgid "Setup, shortcuts and translation services"
+msgstr "Instellen, sneltoetsen en vertaaldiensten"
+
+#: prefs.js:625
+msgid "Report an Issue"
+msgstr "Probleem melden"
+
+#: prefs.js:625
+msgid "Share a bug report or suggest an improvement"
+msgstr "Meld een fout of stel een verbetering voor"
+
+#: prefs.js:629
+msgid "Privacy"
+msgstr "Privacy"
+
+#: prefs.js:630
+msgid "Clipboard access and online services"
+msgstr "Klembordtoegang en onlinediensten"
+
+#: prefs.js:633
+msgid ""
+"Quick Translate copies the selected text with a simulated Ctrl+C. Pasting "
+"and Auto Paste read the clipboard; Copy, Auto Copy and background mode write "
+"results to it. Translation sends text to Google Translate or DeepL. Read "
+"aloud sends up to 500 characters to Google, even when using DeepL, and "
+"requires gst-play-1.0 with MP3 support."
+msgstr ""
+"Snel vertalen kopieert de geselecteerde tekst met een gesimuleerde Ctrl+C. "
+"Plakken en automatisch plakken lezen het klembord; kopiëren, automatisch "
+"kopiëren en de achtergrondmodus schrijven resultaten naar het klembord. Bij "
+"het vertalen wordt tekst naar Google Translate of DeepL gestuurd. Voorlezen "
+"stuurt maximaal 500 tekens naar Google, ook als u DeepL gebruikt, en vereist "
+"gst-play-1.0 met MP3-ondersteuning."
+
+#: prefs.js:644
+msgid "Credits"
+msgstr "Met dank aan"
+
+#: prefs.js:645
+msgid "Original Author"
+msgstr "Oorspronkelijke auteur"
+
+#: prefs.js:646
+msgid "Previous Maintainer"
+msgstr "Vorige beheerder"
+
+#: prefs.js:647
+msgid "License"
+msgstr "Licentie"
+
+#: prefs.js:647
+msgid "MIT · Free and open source"
+msgstr "MIT · Vrij en opensource"
+
+#: prefs.js:658
 msgid "Translate while typing. May be rate-limited."
-msgstr ""
+msgstr "Vertalen tijdens het typen. Het aantal verzoeken kan beperkt zijn."
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:75
-#, fuzzy
+#: translation-helper.js:122
+msgid "Bulgarian"
+msgstr "Bulgaars"
+
+#: translation-helper.js:123
+msgid "Czech"
+msgstr "Tsjechisch"
+
+#: translation-helper.js:124
+msgid "Danish"
+msgstr "Deens"
+
+#: translation-helper.js:125
+msgid "German"
+msgstr "Duits"
+
+#: translation-helper.js:126
+msgid "Greek"
+msgstr "Grieks"
+
+#: translation-helper.js:127
+msgid "English"
+msgstr "Engels"
+
+#: translation-helper.js:128
+msgid "English British"
+msgstr "Brits-Engels"
+
+#: translation-helper.js:129
+msgid "English American"
+msgstr "Amerikaans-Engels"
+
+#: translation-helper.js:130
+msgid "Spanish"
+msgstr "Spaans"
+
+#: translation-helper.js:131
+msgid "Estonian"
+msgstr "Ests"
+
+#: translation-helper.js:132
+msgid "Finnish"
+msgstr "Fins"
+
+#: translation-helper.js:133
+msgid "French"
+msgstr "Frans"
+
+#: translation-helper.js:134
+msgid "Hungarian"
+msgstr "Hongaars"
+
+#: translation-helper.js:135
+msgid "Indonesian"
+msgstr "Indonesisch"
+
+#: translation-helper.js:136
+msgid "Italian"
+msgstr "Italiaans"
+
+#: translation-helper.js:137
+msgid "Japanese"
+msgstr "Japans"
+
+#: translation-helper.js:138
+msgid "Lithuanian"
+msgstr "Litouws"
+
+#: translation-helper.js:139
+msgid "Latvian"
+msgstr "Lets"
+
+#: translation-helper.js:140
+msgid "Dutch"
+msgstr "Nederlands"
+
+#: translation-helper.js:141
+msgid "Polish"
+msgstr "Pools"
+
+#: translation-helper.js:142
+msgid "Portuguese"
+msgstr "Portugees"
+
+#: translation-helper.js:143
+msgid "Portuguese Brazilian"
+msgstr "Braziliaans-Portugees"
+
+#: translation-helper.js:144
+msgid "Romanian"
+msgstr "Roemeens"
+
+#: translation-helper.js:145
+msgid "Russian"
+msgstr "Russisch"
+
+#: translation-helper.js:146
+msgid "Slovak"
+msgstr "Slowaaks"
+
+#: translation-helper.js:147
+msgid "Slovenian"
+msgstr "Sloveens"
+
+#: translation-helper.js:148
+msgid "Swedish"
+msgstr "Zweeds"
+
+#: translation-helper.js:149
+msgid "Turkish"
+msgstr "Turks"
+
+#: translation-helper.js:150
+msgid "Chinese"
+msgstr "Chinees"
+
+#: translation-helper.js:151
+msgid "Arabic"
+msgstr "Arabisch"
+
+#: translation-helper.js:152
+msgid "Ukrainian"
+msgstr "Oekraïens"
+
+#: translation-helper.js:153
+msgid "Korean"
+msgstr "Koreaans"
+
+#: translation-helper.js:154
+msgid "Norwegian Bokmål"
+msgstr "Noors (Bokmål)"
+
+#: translation-helper.js:155
+msgid "Hebrew"
+msgstr "Hebreeuws"
+
+#: translation-helper.js:156
+msgid "Thai"
+msgstr "Thais"
+
+#: translation-helper.js:157
+msgid "Vietnamese"
+msgstr "Vietnamees"
+
+#: translation-helper.js:158
+msgid "Hindi"
+msgstr "Hindi"
+
+#: translation-helper.js:159
+msgid "Bengali"
+msgstr "Bengaals"
+
+#: translation-helper.js:160
+msgid "Persian"
+msgstr "Perzisch"
+
+#: translation-helper.js:161
+msgid "Urdu"
+msgstr "Urdu"
+
+#: translation-helper.js:162
+msgid "Tamil"
+msgstr "Tamil"
+
+#: translation-helper.js:163
+msgid "Telugu"
+msgstr "Telugu"
+
+#: translation-helper.js:164
+msgid "Marathi"
+msgstr "Marathi"
+
+#: translation-helper.js:165
+msgid "Gujarati"
+msgstr "Gujarati"
+
+#: translation-helper.js:166
+msgid "Kannada"
+msgstr "Kannada"
+
+#: translation-helper.js:167
+msgid "Malayalam"
+msgstr "Malayalam"
+
+#: translation-helper.js:168
+msgid "Punjabi"
+msgstr "Punjabi"
+
+#: translation-helper.js:169
+msgid "Swahili"
+msgstr "Swahili"
+
+#: translation-helper.js:170
+msgid "Afrikaans"
+msgstr "Afrikaans"
+
+#: translation-helper.js:171
+msgid "Albanian"
+msgstr "Albanees"
+
+#: translation-helper.js:172
+msgid "Belarusian"
+msgstr "Wit-Russisch"
+
+#: translation-helper.js:173
+msgid "Bosnian"
+msgstr "Bosnisch"
+
+#: translation-helper.js:174
+msgid "Catalan"
+msgstr "Catalaans"
+
+#: translation-helper.js:175
+msgid "Croatian"
+msgstr "Kroatisch"
+
+#: translation-helper.js:176
+msgid "Icelandic"
+msgstr "IJslands"
+
+#: translation-helper.js:177
+msgid "Irish"
+msgstr "Iers"
+
+#: translation-helper.js:178
+msgid "Macedonian"
+msgstr "Macedonisch"
+
+#: translation-helper.js:179
+msgid "Malay"
+msgstr "Maleis"
+
+#: translation-helper.js:180
+msgid "Serbian"
+msgstr "Servisch"
+
+#: translation-helper.js:181
+msgid "Armenian"
+msgstr "Armeens"
+
+#: translation-helper.js:182
+msgid "Azerbaijani"
+msgstr "Azerbeidzjaans"
+
+#: translation-helper.js:183
+msgid "Georgian"
+msgstr "Georgisch"
+
+#: translation-helper.js:184
+msgid "Kazakh"
+msgstr "Kazachs"
+
+#: translation-helper.js:185
+msgid "Uzbek"
+msgstr "Oezbeeks"
+
+#: translation-helper.js:186
+msgid "Chinese Traditional"
+msgstr "Traditioneel Chinees"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:175
 msgid "Translation service"
-msgstr "Accustatusvoorkeuren"
+msgstr "Vertaaldienst"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:76
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:176
 msgid "The translation service to use (DeepL or Google Translate)"
-msgstr ""
+msgstr "Te gebruiken vertaaldienst (DeepL of Google Translate)"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:80
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:180
 msgid "Source language"
-msgstr ""
+msgstr "Brontaal"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:81
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:181
 msgid "Language of the text to be translated"
-msgstr ""
+msgstr "Taal van de te vertalen tekst"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:85
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:185
 msgid "Target language"
-msgstr ""
+msgstr "Doeltaal"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:86
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:186
 msgid "The language into which the text should be translated"
-msgstr ""
+msgstr "Taal waarnaar de tekst moet worden vertaald"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:90
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:190
 msgid "Split sentences"
-msgstr ""
+msgstr "Zinnen splitsen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:91
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:191
 msgid ""
 "Sets whether the translation engine should first split the input into "
 "sentences"
-msgstr ""
+msgstr "Bepaalt of de vertaaldienst de invoer eerst in zinnen moet splitsen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:95
-#, fuzzy
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:195
 msgid "Preserve formatting"
-msgstr "Meer informatie"
+msgstr "Opmaak behouden"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:96
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:196
 msgid ""
 "Sets whether the translation engine should respect the original formatting, "
 "even if it would usually correct some aspects"
 msgstr ""
+"Bepaalt of de oorspronkelijke opmaak behouden blijft, ook als de dienst die "
+"normaal zou aanpassen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:101
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:201
 msgid ""
 "Sets whether the translated text should lean towards formal or informal "
 "language"
-msgstr ""
+msgstr "Bepaalt of de vertaling formeel of informeel moet zijn"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:105
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:205
 msgid "Url"
-msgstr ""
+msgstr "API-URL"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:106
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:206
 msgid "The url of DeepL"
-msgstr ""
+msgstr "URL van de DeepL-dienst"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:110
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:210
 msgid "DeepL API key"
-msgstr ""
+msgstr "DeepL-API-sleutel"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:111
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:211
 msgid "Set DeepL API key"
-msgstr ""
+msgstr "DeepL-API-sleutel instellen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:115
-msgid "Shortcut"
-msgstr ""
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:215
+msgid "Quick Translate shortcut"
+msgstr "Sneltoets voor snel vertalen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:116
-msgid "Shortcut to translate the content of the clipboard"
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:216
+msgid ""
+"Shortcut to copy the active text selection and translate it in a floating "
+"popup"
 msgstr ""
+"Sneltoets om de geselecteerde tekst te kopiëren en in een zwevend venster te "
+"vertalen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:120
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:220
 msgid "Show notifications"
-msgstr ""
+msgstr "Meldingen tonen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:121
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:221
 msgid "Show notifications on translation"
-msgstr ""
+msgstr "Meldingen tonen bij vertalingen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:125
-msgid "Dark theme"
-msgstr "Donker thema gebruiken"
-
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:126
-msgid "Enable dark theme otherwise light theme"
-msgstr "Gebruik het donkere thema in plaats van het lichte"
-
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:130
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:225
 msgid "Auto paste"
-msgstr ""
+msgstr "Automatisch plakken"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:131
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:226
 msgid "Paste automatically the content of the clipboard in the input text box"
-msgstr ""
+msgstr "De inhoud van het klembord automatisch in het invoerveld plakken"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:135
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:230
 msgid "Auto copy"
-msgstr ""
+msgstr "Automatisch kopiëren"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:136
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:231
 msgid "Copy automatically the content of the output box in the clipboard"
-msgstr ""
+msgstr "De inhoud van het uitvoerveld automatisch naar het klembord kopiëren"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:140
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:235
 msgid "Floating Auto Copy"
-msgstr ""
+msgstr "Resultaat uit pop-up automatisch kopiëren"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:141
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:236
 msgid ""
 "Copy automatically the content of the floating translation window to the "
 "clipboard"
 msgstr ""
+"De inhoud van het zwevende vertaalvenster automatisch naar het klembord "
+"kopiëren"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:145
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:240
 msgid "Background Mode"
-msgstr ""
+msgstr "Op de achtergrond uitvoeren"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:150
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:241
+msgid ""
+"Translate in background when Quick Translate is triggered instead of showing "
+"the floating window"
+msgstr ""
+"Bij snel vertalen op de achtergrond vertalen in plaats van een venster te "
+"tonen"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:245
 msgid "Show Notification in Background Mode"
-msgstr ""
+msgstr "Achtergrondmelding"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:151
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:246
 msgid "Display a notification when background translation finishes"
-msgstr ""
+msgstr "Een melding tonen wanneer de achtergrondvertaling klaar is"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:166
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:250
 msgid "Auto translate"
-msgstr ""
+msgstr "Automatisch vertalen"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:167
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:251
 msgid ""
 "Translate automatically the content of the input box and the set the result "
 "in the output box"
 msgstr ""
-
-#, fuzzy
-#~| msgid "Settings"
-#~ msgid "Language Settings"
-#~ msgstr "Voorkeuren"
-
-#, fuzzy
-#~ msgid "DeepL Translation API Configuration"
-#~ msgstr "Accustatusvoorkeuren"
-
-#, fuzzy
-#~ msgid "Formatting Options"
-#~ msgstr "Indicatorvoorkeuren"
-
-#, fuzzy
-#~ msgid "Automatic Actions"
-#~ msgstr "Indicatorvoorkeuren"
-
-#, fuzzy
-#~| msgid "Dark theme"
-#~ msgid "Dark Theme Indicator"
-#~ msgstr "Donker thema gebruiken"
-
-#~ msgid "Ok"
-#~ msgstr "Oké"
-
-#~ msgid "GNOME Version"
-#~ msgstr "GNOME-versie"
-
-#~ msgid "OS"
-#~ msgstr "Besturingssyteem"
-
-#~ msgid "SessionType"
-#~ msgstr "Sessietype"
-
-#~ msgid "Developers"
-#~ msgstr "Ontwikkelaars"
-
-#~ msgid "Contributors"
-#~ msgstr "Bijdragers"
-
-#~ msgid "Thank you to all contributors!"
-#~ msgstr "Met dank aan alle bijdragers!"
-
-#~ msgid "For a list of all contributors, please visit"
-#~ msgstr "De lijst met bijdragers is te bekijken op"
-
-#~ msgid "Supporters"
-#~ msgstr "Ondersteuners"
-
-#~ msgid "Thank you to all supporters!"
-#~ msgstr "Met dank aan alle ondersteuners!"
-
-#~ msgid "For a list of all supporters, please visit"
-#~ msgstr "De lijst met ondersteuners is te bekijken op"
-
-#~ msgid "License"
-#~ msgstr "Licentie"
-
-#~ msgid "More info"
-#~ msgstr "Meer informatie"
-
-#~ msgid "More information"
-#~ msgstr "Meer informatie"
-
-#~ msgid "Report an issue"
-#~ msgstr "Probleem melden"
-
-#~ msgid "Nothing"
-#~ msgstr "Niets"
-
-#~ msgid "True"
-#~ msgstr "Waar"
-
-#~ msgid "False"
-#~ msgstr "Niet waar"
-
-#~ msgid "Edit"
-#~ msgstr "Bewerken"
-
-#~ msgid "Name"
-#~ msgstr "Naam"
-
-#~ msgid "Service"
-#~ msgstr "Dienst"
-
-#~ msgid "Remove"
-#~ msgstr "Verwijderen"
-
-#~ msgid "Indicator options"
-#~ msgstr "Indicatorvoorkeuren"
-
-#~ msgid "Theme"
-#~ msgstr "Thema"
-
-#~ msgid "Style"
-#~ msgstr "Stijl"
-
-#~ msgid "Check time"
-#~ msgstr "Controleren, elke"
-
-#~ msgid "Battery health"
-#~ msgstr "Accugezondheid"
-
-#~ msgid "Current max:"
-#~ msgstr "Huidig maximum:"
-
-#~ msgid "Original max:"
-#~ msgstr "Oorspronkelijk maximum:"
-
-#~ msgid "Voltage now:"
-#~ msgstr "Huidig voltage:"
-
-#~ msgid "Original voltage:"
-#~ msgstr "Oorspronkelijk voltage:"
-
-#~ msgid "Power supply path"
-#~ msgstr "Locatie van netstroomadapter"
-
-#~ msgid "Path of the power supply"
-#~ msgstr "De bestandslocatie van de netstroomadapter"
-
-#~ msgid "Set the check time to test the battery status"
-#~ msgstr "Geef aan hoe vaak de accustatus moet worden gecontroleerd"
-
-#~ msgid "Normal color"
-#~ msgstr "Normale kleur"
-
-#~ msgid "Normal color for pie"
-#~ msgstr "De normale kleur binnen het cirkeldiagram"
-
-#~ msgid "Warning"
-#~ msgstr "Waarschuwing"
-
-#~ msgid "Show warning color when space over this value"
-#~ msgstr "Toon een waarschuwingskleur als deze waarde wordt overschreden"
-
-#~ msgid "Warning color"
-#~ msgstr "Waarschuwingskleur"
-
-#~ msgid "Warning color for pie"
-#~ msgstr "De waarschuwingskleur binnen het cirkeldiagram"
-
-#~ msgid "Danger"
-#~ msgstr "Gevaar"
-
-#~ msgid "Show danger color when space over this value"
-#~ msgstr "Toon een gevarenkleur als deze waarde wordt overschreden"
-
-#~ msgid "Danger color"
-#~ msgstr "Gevarenkleur"
-
-#~ msgid "Danger color for pie"
-#~ msgstr "De gevarenkleur binnen het cirkeldiagram"
-
-#~ msgid "Battery charge"
-#~ msgstr "Acculading"
-
-#~ msgid "Current charge:"
-#~ msgstr "Huidige acculading:"
-
-#~ msgid "V"
-#~ msgstr "V"
-
-#~ msgid "mAh"
-#~ msgstr "mAh"
-
-#: prefs.js
-msgid "Quick Translate"
-msgstr ""
-
-#: prefs.js
-msgid "Quick Translate Shortcut"
-msgstr ""
-
-#: prefs.js
-msgid "Click this row, then press keys to set the shortcut. Press Esc to clear it."
-msgstr ""
-
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml
-msgid "Quick Translate shortcut"
-msgstr ""
-
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml
-msgid "Translate in background when Quick Translate is triggered instead of showing the floating window"
-msgstr ""
-
-#: extension.js
-msgid "Release the shortcut keys and try again"
-msgstr ""
-
-#: extension.js
-msgid "Could not copy the selected text"
-msgstr ""
-
-#: extension.js
-msgid "Select text and try again"
-msgstr ""
-
-#: prefs.js
-msgid "Select text in any application, then use the shortcut to copy and translate it."
-msgstr ""
-
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml
-msgid "Shortcut to copy the active text selection and translate it in a floating popup"
-msgstr ""
-
-#: extension.js
-msgid "Speech is available for text up to 500 characters"
-msgstr ""
-
-#: extension.js
-msgid "Read aloud"
-msgstr ""
-
-#: extension.js
-msgid "Stop reading"
-msgstr ""
-
-#: extension.js
-msgid "Unable to read text. Check your connection, language support and GStreamer audio installation."
-msgstr ""
+"De invoertekst automatisch vertalen en het resultaat in het uitvoerveld tonen"

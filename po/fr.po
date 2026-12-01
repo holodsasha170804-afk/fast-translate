@@ -1,0 +1,966 @@
+# French translation for Fast Translate.
+# Copyright (C) 2026 Fast Translate contributors
+# This file is distributed under the same license as Fast Translate.
+# Updated for Fast Translate, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: fast-translate@holodsasha170804-afk.github.io\n"
+"Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/fast-translate/"
+"issues\n"
+"POT-Creation-Date: 2026-11-30 16:02+0100\n"
+"PO-Revision-Date: 2026-11-30 14:00+0100\n"
+"Last-Translator: Fast Translate contributors\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: extension.js:209
+msgid ""
+"Unable to read text. Check your connection, language support and GStreamer "
+"audio installation."
+msgstr ""
+"Impossible de lire le texte. Vérifiez la connexion, la prise en charge de la "
+"langue et l’installation audio GStreamer."
+
+#: extension.js:278
+msgid "Auto Paste from clipboard"
+msgstr "Coller automatiquement depuis le presse-papiers"
+
+#: extension.js:287 prefs.js:293
+msgid "Auto Translate"
+msgstr "Traduction automatique"
+
+#: extension.js:295
+msgid "Auto Copy to clipboard"
+msgstr "Copier automatiquement dans le presse-papiers"
+
+#: extension.js:316
+msgid "Settings"
+msgstr "Paramètres"
+
+#: extension.js:343
+msgid "Automatically paste clipboard text when menu opens"
+msgstr "Coller le texte du presse-papiers à l’ouverture du menu"
+
+#: extension.js:344
+msgid "Translate input text automatically while typing"
+msgstr "Traduire automatiquement pendant la saisie"
+
+#: extension.js:345
+msgid "Copy translation results to clipboard automatically"
+msgstr "Copier automatiquement les traductions dans le presse-papiers"
+
+#: extension.js:346
+msgid "Open extension preferences"
+msgstr "Ouvrir les paramètres de l’extension"
+
+#: extension.js:743 extension.js:772
+msgid "Could not copy the selected text"
+msgstr "Impossible de copier le texte sélectionné"
+
+#: extension.js:763
+msgid "Release the shortcut keys and try again"
+msgstr "Relâchez les touches du raccourci et réessayez"
+
+#: extension.js:857
+msgid "Select text and try again"
+msgstr "Sélectionnez du texte et réessayez"
+
+#: extension.js:907 extension.js:1199
+#, javascript-format
+msgid "Text too long (max %d characters)"
+msgstr "Texte trop long (%d caractères maximum)"
+
+#: extension.js:923 extension.js:1681
+msgid "Cancel"
+msgstr "Annuler"
+
+#: extension.js:931 extension.js:1776
+msgid "Language selection adjusted for the selected service."
+msgstr "Le choix des langues a été adapté au service sélectionné."
+
+#: extension.js:933 extension.js:957 extension.js:977 extension.js:1008
+#: extension.js:1022 extension.js:1045 extension.js:1064 extension.js:1585
+msgid "Translate"
+msgstr "Traduire"
+
+#: extension.js:951 extension.js:1002 extension.js:1217 extension.js:1261
+msgid "Invalid URL"
+msgstr "URL non valide"
+
+#: extension.js:954 extension.js:1005 extension.js:1050 extension.js:1091
+#: extension.js:1094 extension.js:1219 extension.js:1263 extension.js:1288
+#: extension.js:1318 extension.js:1321 extension.js:1329
+msgid "Error"
+msgstr "Erreur"
+
+#: extension.js:974 extension.js:1254
+msgid "DeepL URL must use https://"
+msgstr "L’URL de DeepL doit commencer par https://"
+
+#: extension.js:1048
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: extension.js:1082 extension.js:1137
+msgid "Translated"
+msgstr "Traduit"
+
+#: extension.js:1087 extension.js:1314
+msgid "Rate-limited or blocked by Google Translate. Please try again later."
+msgstr "Google Translate limite ou bloque les requêtes. Réessayez plus tard."
+
+#: extension.js:1089 extension.js:1316
+msgid "Auth failed (403): check API key and URL in settings"
+msgstr ""
+"Échec de l’authentification (403) : vérifiez la clé API et l’URL dans les "
+"paramètres"
+
+#: extension.js:1460
+msgid "Translate text first to detect its language."
+msgstr "Traduisez d’abord le texte pour détecter sa langue."
+
+#: extension.js:1474
+msgid "From"
+msgstr "De"
+
+#: extension.js:1476
+msgid "To"
+msgstr "Vers"
+
+#: extension.js:1488
+msgid "Type or paste text..."
+msgstr "Saisissez ou collez du texte…"
+
+#: extension.js:1617
+msgid "Translation will appear here..."
+msgstr "La traduction s’affichera ici…"
+
+#: extension.js:1676
+msgid "Swap languages"
+msgstr "Inverser les langues"
+
+#: extension.js:1677
+msgid "Paste from clipboard"
+msgstr "Coller depuis le presse-papiers"
+
+#: extension.js:1678
+msgid "Clear text"
+msgstr "Effacer le texte"
+
+#: extension.js:1679
+msgid "Copy translation to clipboard"
+msgstr "Copier la traduction dans le presse-papiers"
+
+#: extension.js:1681
+msgid "Cancel translation"
+msgstr "Annuler la traduction"
+
+#: extension.js:1681
+msgid "Translate text"
+msgstr "Traduire le texte"
+
+#: extension.js:1684
+msgid "Source language: "
+msgstr "Langue source : "
+
+#: extension.js:1684 extension.js:2285 translation-helper.js:121
+msgid "Auto"
+msgstr "Auto"
+
+#: extension.js:1687
+msgid "Target language: "
+msgstr "Langue cible : "
+
+#: extension.js:1838
+msgid "Speech is available for text up to 500 characters"
+msgstr "La lecture à voix haute est disponible jusqu’à 500 caractères"
+
+#: extension.js:1839
+msgid "Read aloud"
+msgstr "Lire à voix haute"
+
+#: extension.js:1839
+msgid "Stop reading"
+msgstr "Arrêter la lecture"
+
+#: extension.js:1956 extension.js:1990
+msgid "Translating…"
+msgstr "Traduction en cours…"
+
+#: extension.js:1998
+msgid "Retry"
+msgstr "Réessayer"
+
+#: extension.js:2173
+msgid "Still translating…"
+msgstr "Traduction toujours en cours…"
+
+#: extension.js:2180
+msgid "Translation timed out"
+msgstr "Le délai de traduction a été dépassé"
+
+#: extension.js:2417
+msgid "Auto Copy"
+msgstr "Copie automatique"
+
+#: language-picker.js:11
+msgid "Auto (detect)"
+msgstr "Détection auto"
+
+#: language-picker.js:12
+msgid "Remove from frequently used"
+msgstr "Retirer des langues fréquentes"
+
+#: language-picker.js:38
+msgid "Search language…"
+msgstr "Rechercher une langue…"
+
+#: language-picker.js:43
+msgid "Frequently used"
+msgstr "Langues fréquentes"
+
+#: language-picker.js:48
+msgid "All languages"
+msgstr "Toutes les langues"
+
+#: language-picker.js:54
+msgid "No languages found"
+msgstr "Aucune langue trouvée"
+
+#: prefs.js:90
+msgid "Preferences"
+msgstr "Préférences"
+
+#: prefs.js:97
+msgid "General"
+msgstr "Général"
+
+#: prefs.js:98
+msgid "Google needs no key. DeepL needs an API key."
+msgstr "Google ne nécessite aucune clé. DeepL nécessite une clé API."
+
+#: prefs.js:103
+msgid "Interface language"
+msgstr "Langue de l’interface"
+
+#: prefs.js:104
+msgid "The panel updates immediately. Reopen preferences to apply here."
+msgstr "Le panneau est mis à jour immédiatement. Rouvrez les préférences pour appliquer la langue ici."
+
+#: prefs.js:106
+msgid "System default"
+msgstr "Langue du système"
+
+#: prefs.js:124
+msgid "Translation Service"
+msgstr "Service de traduction"
+
+#: prefs.js:144
+msgid "Source Language"
+msgstr "Langue source"
+
+#: prefs.js:145
+msgid "Default source language"
+msgstr "Langue source par défaut"
+
+#: prefs.js:166
+msgid "Target Language"
+msgstr "Langue cible"
+
+#: prefs.js:167
+msgid "Default target language"
+msgstr "Langue cible par défaut"
+
+#: prefs.js:207
+msgid "DeepL"
+msgstr "DeepL"
+
+#: prefs.js:208
+msgid "API key and advanced options. Only used when DeepL is selected."
+msgstr "Clé API et options avancées. Uniquement pour DeepL."
+
+#: prefs.js:214
+msgid "API Key"
+msgstr "Clé API"
+
+#: prefs.js:224
+msgid "Advanced"
+msgstr "Options avancées"
+
+#: prefs.js:225
+msgid "URL, formality and formatting"
+msgstr "URL, registre de langue et mise en forme"
+
+#: prefs.js:231
+msgid "API URL"
+msgstr "URL de l’API"
+
+#: prefs.js:239
+msgid "Default"
+msgstr "Par défaut"
+
+#: prefs.js:239
+msgid "More formal"
+msgstr "Plus formel"
+
+#: prefs.js:239
+msgid "Less formal"
+msgstr "Moins formel"
+
+#: prefs.js:243
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:200
+msgid "Formality"
+msgstr "Registre de langue"
+
+#: prefs.js:244
+msgid "Prefer formal or informal wording"
+msgstr "Privilégier un registre formel ou informel"
+
+#: prefs.js:259
+msgid "Split Sentences"
+msgstr "Segmenter les phrases"
+
+#: prefs.js:260
+msgid "Split input into sentences before translating"
+msgstr "Segmenter le texte en phrases avant la traduction"
+
+#: prefs.js:268
+msgid "Preserve Formatting"
+msgstr "Conserver la mise en forme"
+
+#: prefs.js:269
+msgid "Keep capitalization, spacing and newlines"
+msgstr "Conserver les majuscules, les espaces et les sauts de ligne"
+
+#: prefs.js:276
+msgid "Panel Popup"
+msgstr "Menu de la barre supérieure"
+
+#: prefs.js:277
+msgid "What happens when the top-bar popup opens."
+msgstr "Actions à l’ouverture du menu de la barre supérieure."
+
+#: prefs.js:284
+msgid "Auto Paste"
+msgstr "Collage automatique"
+
+#: prefs.js:285
+msgid "Fill input with clipboard when popup opens"
+msgstr "Remplir le champ depuis le presse-papiers à l’ouverture du menu"
+
+#: prefs.js:294 prefs.js:656
+msgid "Translate while typing"
+msgstr "Traduire pendant la saisie"
+
+#: prefs.js:302
+msgid "Auto Copy Result"
+msgstr "Copie automatique du résultat"
+
+#: prefs.js:303
+msgid "Copy panel result to clipboard"
+msgstr "Copier le résultat du menu dans le presse-papiers"
+
+#: prefs.js:310
+msgid "Quick Translate"
+msgstr "Traduction rapide"
+
+#: prefs.js:311
+msgid ""
+"Select text in any application, then use the shortcut to copy and translate "
+"it."
+msgstr ""
+"Sélectionnez du texte dans une application, puis utilisez le raccourci pour "
+"le copier et le traduire."
+
+#: prefs.js:316
+msgid "Quick Translate Shortcut"
+msgstr "Raccourci de traduction rapide"
+
+#: prefs.js:317 prefs.js:345
+msgid ""
+"Click this row, then press keys to set the shortcut. Press Esc to clear it."
+msgstr ""
+"Cliquez sur cette ligne, puis appuyez sur les touches du raccourci. Appuyez "
+"sur Échap pour l’effacer."
+
+#: prefs.js:333
+msgid "None"
+msgstr "Aucun"
+
+#: prefs.js:346
+msgid "Press keys now, Esc to clear…"
+msgstr "Appuyez sur les touches, Échap pour effacer…"
+
+#: prefs.js:413
+msgid "Auto Copy Popup Result"
+msgstr "Copie automatique du résultat de la fenêtre"
+
+#: prefs.js:414
+msgid "Copy popup result to clipboard"
+msgstr "Copier le résultat de la fenêtre dans le presse-papiers"
+
+#: prefs.js:422
+msgid "Run in Background"
+msgstr "Exécuter en arrière-plan"
+
+#: prefs.js:423
+msgid "Translate without showing the popup. The result is always copied."
+msgstr "Traduire sans afficher la fenêtre. Le résultat est toujours copié."
+
+#: prefs.js:431
+msgid "Background Notification"
+msgstr "Notification en arrière-plan"
+
+#: prefs.js:432
+msgid "Show the result in a notification when running in background"
+msgstr "Afficher le résultat dans une notification en arrière-plan"
+
+#: prefs.js:445
+msgid "System"
+msgstr "Système"
+
+#: prefs.js:452
+msgid "Panel Notification"
+msgstr "Notification du menu"
+
+#: prefs.js:453
+msgid "Also show a notification when a panel translation finishes"
+msgstr ""
+"Afficher aussi une notification lorsque la traduction du menu est terminée"
+
+#: prefs.js:461
+msgid "About"
+msgstr "À propos"
+
+#: prefs.js:469
+msgid ""
+"Translate selected text in a floating popup or enter text in the GNOME top "
+"bar."
+msgstr ""
+"Traduisez le texte sélectionné dans une fenêtre flottante ou saisissez du "
+"texte dans la barre supérieure de GNOME."
+
+#: prefs.js:496
+msgid "Support development"
+msgstr "Soutenir le développement"
+
+#: prefs.js:515
+msgid "Enjoy Fast Translate?"
+msgstr "Vous appréciez Fast Translate ?"
+
+#: prefs.js:521
+msgid ""
+"Support independent development and help make Fast Translate even better."
+msgstr ""
+"Soutenez le développement indépendant et contribuez à améliorer Fast "
+"Translate."
+
+#: prefs.js:528 prefs.js:535
+msgid "Buy me a coffee"
+msgstr "Offrir un café"
+
+#: prefs.js:540 prefs.js:544
+msgid "Show QR Code"
+msgstr "Afficher le code QR"
+
+#: prefs.js:567
+msgid "Support Alex"
+msgstr "Soutenir Alex"
+
+#: prefs.js:586
+msgid "Buy Me a Coffee QR code for Alex"
+msgstr "Code QR Buy Me a Coffee d’Alex"
+
+#: prefs.js:594
+msgid "Scan with your phone to support development."
+msgstr "Scannez avec votre téléphone pour soutenir le développement."
+
+#: prefs.js:621
+msgid "Project"
+msgstr "Projet"
+
+#: prefs.js:622
+msgid "Maintainer"
+msgstr "Responsable du projet"
+
+#: prefs.js:623
+msgid "Source Code"
+msgstr "Code source"
+
+#: prefs.js:624
+msgid "User Guide"
+msgstr "Guide d’utilisation"
+
+#: prefs.js:624
+msgid "Setup, shortcuts and translation services"
+msgstr "Configuration, raccourcis et services de traduction"
+
+#: prefs.js:625
+msgid "Report an Issue"
+msgstr "Signaler un problème"
+
+#: prefs.js:625
+msgid "Share a bug report or suggest an improvement"
+msgstr "Signaler un bug ou proposer une amélioration"
+
+#: prefs.js:629
+msgid "Privacy"
+msgstr "Confidentialité"
+
+#: prefs.js:630
+msgid "Clipboard access and online services"
+msgstr "Accès au presse-papiers et services en ligne"
+
+#: prefs.js:633
+msgid ""
+"Quick Translate copies the selected text with a simulated Ctrl+C. Pasting "
+"and Auto Paste read the clipboard; Copy, Auto Copy and background mode write "
+"results to it. Translation sends text to Google Translate or DeepL. Read "
+"aloud sends up to 500 characters to Google, even when using DeepL, and "
+"requires gst-play-1.0 with MP3 support."
+msgstr ""
+"La traduction rapide copie le texte sélectionné en simulant Ctrl+C. Le "
+"collage et le collage automatique lisent le presse-papiers ; la copie, la "
+"copie automatique et le mode en arrière-plan y écrivent les résultats. La "
+"traduction envoie le texte à Google Translate ou DeepL. La lecture à voix "
+"haute envoie jusqu’à 500 caractères à Google, même si vous utilisez DeepL, "
+"et nécessite gst-play-1.0 avec prise en charge du MP3."
+
+#: prefs.js:644
+msgid "Credits"
+msgstr "Remerciements"
+
+#: prefs.js:645
+msgid "Original Author"
+msgstr "Auteur d’origine"
+
+#: prefs.js:646
+msgid "Previous Maintainer"
+msgstr "Ancien responsable du projet"
+
+#: prefs.js:647
+msgid "License"
+msgstr "Licence"
+
+#: prefs.js:647
+msgid "MIT · Free and open source"
+msgstr "MIT · Logiciel libre et open source"
+
+#: prefs.js:658
+msgid "Translate while typing. May be rate-limited."
+msgstr "Traduire pendant la saisie. Le nombre de requêtes peut être limité."
+
+#: translation-helper.js:122
+msgid "Bulgarian"
+msgstr "Bulgare"
+
+#: translation-helper.js:123
+msgid "Czech"
+msgstr "Tchèque"
+
+#: translation-helper.js:124
+msgid "Danish"
+msgstr "Danois"
+
+#: translation-helper.js:125
+msgid "German"
+msgstr "Allemand"
+
+#: translation-helper.js:126
+msgid "Greek"
+msgstr "Grec"
+
+#: translation-helper.js:127
+msgid "English"
+msgstr "Anglais"
+
+#: translation-helper.js:128
+msgid "English British"
+msgstr "Anglais britannique"
+
+#: translation-helper.js:129
+msgid "English American"
+msgstr "Anglais américain"
+
+#: translation-helper.js:130
+msgid "Spanish"
+msgstr "Espagnol"
+
+#: translation-helper.js:131
+msgid "Estonian"
+msgstr "Estonien"
+
+#: translation-helper.js:132
+msgid "Finnish"
+msgstr "Finnois"
+
+#: translation-helper.js:133
+msgid "French"
+msgstr "Français"
+
+#: translation-helper.js:134
+msgid "Hungarian"
+msgstr "Hongrois"
+
+#: translation-helper.js:135
+msgid "Indonesian"
+msgstr "Indonésien"
+
+#: translation-helper.js:136
+msgid "Italian"
+msgstr "Italien"
+
+#: translation-helper.js:137
+msgid "Japanese"
+msgstr "Japonais"
+
+#: translation-helper.js:138
+msgid "Lithuanian"
+msgstr "Lituanien"
+
+#: translation-helper.js:139
+msgid "Latvian"
+msgstr "Letton"
+
+#: translation-helper.js:140
+msgid "Dutch"
+msgstr "Néerlandais"
+
+#: translation-helper.js:141
+msgid "Polish"
+msgstr "Polonais"
+
+#: translation-helper.js:142
+msgid "Portuguese"
+msgstr "Portugais"
+
+#: translation-helper.js:143
+msgid "Portuguese Brazilian"
+msgstr "Portugais brésilien"
+
+#: translation-helper.js:144
+msgid "Romanian"
+msgstr "Roumain"
+
+#: translation-helper.js:145
+msgid "Russian"
+msgstr "Russe"
+
+#: translation-helper.js:146
+msgid "Slovak"
+msgstr "Slovaque"
+
+#: translation-helper.js:147
+msgid "Slovenian"
+msgstr "Slovène"
+
+#: translation-helper.js:148
+msgid "Swedish"
+msgstr "Suédois"
+
+#: translation-helper.js:149
+msgid "Turkish"
+msgstr "Turc"
+
+#: translation-helper.js:150
+msgid "Chinese"
+msgstr "Chinois"
+
+#: translation-helper.js:151
+msgid "Arabic"
+msgstr "Arabe"
+
+#: translation-helper.js:152
+msgid "Ukrainian"
+msgstr "Ukrainien"
+
+#: translation-helper.js:153
+msgid "Korean"
+msgstr "Coréen"
+
+#: translation-helper.js:154
+msgid "Norwegian Bokmål"
+msgstr "Norvégien bokmål"
+
+#: translation-helper.js:155
+msgid "Hebrew"
+msgstr "Hébreu"
+
+#: translation-helper.js:156
+msgid "Thai"
+msgstr "Thaï"
+
+#: translation-helper.js:157
+msgid "Vietnamese"
+msgstr "Vietnamien"
+
+#: translation-helper.js:158
+msgid "Hindi"
+msgstr "Hindi"
+
+#: translation-helper.js:159
+msgid "Bengali"
+msgstr "Bengali"
+
+#: translation-helper.js:160
+msgid "Persian"
+msgstr "Persan"
+
+#: translation-helper.js:161
+msgid "Urdu"
+msgstr "Ourdou"
+
+#: translation-helper.js:162
+msgid "Tamil"
+msgstr "Tamoul"
+
+#: translation-helper.js:163
+msgid "Telugu"
+msgstr "Télougou"
+
+#: translation-helper.js:164
+msgid "Marathi"
+msgstr "Marathi"
+
+#: translation-helper.js:165
+msgid "Gujarati"
+msgstr "Gujarati"
+
+#: translation-helper.js:166
+msgid "Kannada"
+msgstr "Kannada"
+
+#: translation-helper.js:167
+msgid "Malayalam"
+msgstr "Malayalam"
+
+#: translation-helper.js:168
+msgid "Punjabi"
+msgstr "Pendjabi"
+
+#: translation-helper.js:169
+msgid "Swahili"
+msgstr "Swahili"
+
+#: translation-helper.js:170
+msgid "Afrikaans"
+msgstr "Afrikaans"
+
+#: translation-helper.js:171
+msgid "Albanian"
+msgstr "Albanais"
+
+#: translation-helper.js:172
+msgid "Belarusian"
+msgstr "Biélorusse"
+
+#: translation-helper.js:173
+msgid "Bosnian"
+msgstr "Bosnien"
+
+#: translation-helper.js:174
+msgid "Catalan"
+msgstr "Catalan"
+
+#: translation-helper.js:175
+msgid "Croatian"
+msgstr "Croate"
+
+#: translation-helper.js:176
+msgid "Icelandic"
+msgstr "Islandais"
+
+#: translation-helper.js:177
+msgid "Irish"
+msgstr "Irlandais"
+
+#: translation-helper.js:178
+msgid "Macedonian"
+msgstr "Macédonien"
+
+#: translation-helper.js:179
+msgid "Malay"
+msgstr "Malais"
+
+#: translation-helper.js:180
+msgid "Serbian"
+msgstr "Serbe"
+
+#: translation-helper.js:181
+msgid "Armenian"
+msgstr "Arménien"
+
+#: translation-helper.js:182
+msgid "Azerbaijani"
+msgstr "Azéri"
+
+#: translation-helper.js:183
+msgid "Georgian"
+msgstr "Géorgien"
+
+#: translation-helper.js:184
+msgid "Kazakh"
+msgstr "Kazakh"
+
+#: translation-helper.js:185
+msgid "Uzbek"
+msgstr "Ouzbek"
+
+#: translation-helper.js:186
+msgid "Chinese Traditional"
+msgstr "Chinois traditionnel"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:175
+msgid "Translation service"
+msgstr "Service de traduction"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:176
+msgid "The translation service to use (DeepL or Google Translate)"
+msgstr "Service de traduction à utiliser (DeepL ou Google Translate)"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:180
+msgid "Source language"
+msgstr "Langue source"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:181
+msgid "Language of the text to be translated"
+msgstr "Langue du texte à traduire"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:185
+msgid "Target language"
+msgstr "Langue cible"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:186
+msgid "The language into which the text should be translated"
+msgstr "Langue dans laquelle traduire le texte"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:190
+msgid "Split sentences"
+msgstr "Segmenter les phrases"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:191
+msgid ""
+"Sets whether the translation engine should first split the input into "
+"sentences"
+msgstr "Indique si le service doit d’abord segmenter le texte en phrases"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:195
+msgid "Preserve formatting"
+msgstr "Conserver la mise en forme"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:196
+msgid ""
+"Sets whether the translation engine should respect the original formatting, "
+"even if it would usually correct some aspects"
+msgstr ""
+"Indique s’il faut conserver la mise en forme d’origine, même si le service "
+"la corrigerait normalement"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:201
+msgid ""
+"Sets whether the translated text should lean towards formal or informal "
+"language"
+msgstr ""
+"Indique si la traduction doit privilégier un registre formel ou informel"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:205
+msgid "Url"
+msgstr "URL de l’API"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:206
+msgid "The url of DeepL"
+msgstr "URL du service DeepL"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:210
+msgid "DeepL API key"
+msgstr "Clé API DeepL"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:211
+msgid "Set DeepL API key"
+msgstr "Définir la clé API DeepL"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:215
+msgid "Quick Translate shortcut"
+msgstr "Raccourci de traduction rapide"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:216
+msgid ""
+"Shortcut to copy the active text selection and translate it in a floating "
+"popup"
+msgstr ""
+"Raccourci pour copier le texte sélectionné et le traduire dans une fenêtre "
+"flottante"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:220
+msgid "Show notifications"
+msgstr "Afficher les notifications"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:221
+msgid "Show notifications on translation"
+msgstr "Afficher des notifications lors des traductions"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:225
+msgid "Auto paste"
+msgstr "Collage automatique"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:226
+msgid "Paste automatically the content of the clipboard in the input text box"
+msgstr ""
+"Coller automatiquement le contenu du presse-papiers dans le champ de saisie"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:230
+msgid "Auto copy"
+msgstr "Copie automatique"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:231
+msgid "Copy automatically the content of the output box in the clipboard"
+msgstr ""
+"Copier automatiquement le contenu du champ de résultat dans le presse-papiers"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:235
+msgid "Floating Auto Copy"
+msgstr "Copie automatique du résultat de la fenêtre"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:236
+msgid ""
+"Copy automatically the content of the floating translation window to the "
+"clipboard"
+msgstr ""
+"Copier automatiquement le contenu de la fenêtre de traduction dans le presse-"
+"papiers"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:240
+msgid "Background Mode"
+msgstr "Exécuter en arrière-plan"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:241
+msgid ""
+"Translate in background when Quick Translate is triggered instead of showing "
+"the floating window"
+msgstr ""
+"Effectuer la traduction rapide en arrière-plan sans afficher de fenêtre"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:245
+msgid "Show Notification in Background Mode"
+msgstr "Notification en arrière-plan"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:246
+msgid "Display a notification when background translation finishes"
+msgstr ""
+"Afficher une notification lorsque la traduction en arrière-plan est terminée"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:250
+msgid "Auto translate"
+msgstr "Traduction automatique"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:251
+msgid ""
+"Translate automatically the content of the input box and the set the result "
+"in the output box"
+msgstr ""
+"Traduire automatiquement le texte saisi et afficher le résultat dans le "
+"champ de sortie"

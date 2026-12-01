@@ -7,7 +7,7 @@ export function speechLanguage(code) {
     if (!code || code.toUpperCase() === 'AUTO') return null;
     const normalized = code.toLowerCase();
     return ({'zh': 'zh-CN', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW',
-        'pt-br': 'pt', 'en-us': 'en', 'en-gb': 'en'})[normalized] ?? normalized;
+        'pt-br': 'pt', 'pt-pt': 'pt', 'en-us': 'en', 'en-gb': 'en', 'nb': 'no'})[normalized] ?? normalized;
 }
 
 export function speechChunks(text) {

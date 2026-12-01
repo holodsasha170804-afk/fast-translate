@@ -9,15 +9,15 @@ cd "$( cd "$( dirname "$0" )" && pwd )/.." || exit 1
 echo "Generating 'messages.pot'..."
 xgettext --from-code=UTF-8 \
          --add-comments=Translators \
-         --copyright-holder="Lorenzo Carbonell" \
-         --package-name="fast-translate@tazztone.github.io" \
+         --copyright-holder="Lorenzo Carbonell, tazztone, Alex" \
+         --package-name="fast-translate@holodsasha170804-afk.github.io" \
          --output=po/messages.pot \
          -- *.js schemas/*.xml
 
 #Replace some lines of the header with our own
 sed -i '1s|.*|# <LANGUAGE> translation for the Fast Translate GNOME Shell Extension.|' po/messages.pot
-sed -i "2s|.*|# Copyright (C) $(date +%Y) Lorenzo Carbonell, tazztone|" po/messages.pot
-sed -i '10s|.*|"Report-Msgid-Bugs-To: https://github.com/tazztone/translate-assistant/issues\\n"|' po/messages.pot
+sed -i "2s|.*|# Copyright (C) $(date +%Y) Lorenzo Carbonell, tazztone, Alex|" po/messages.pot
+sed -i '10s|.*|"Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/fast-translate/issues\\n"|' po/messages.pot
 sed -i '17s/CHARSET/UTF-8/' po/messages.pot
 
 echo "'messages.pot' generated!"

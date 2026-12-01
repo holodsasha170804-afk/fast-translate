@@ -10,12 +10,13 @@ trap cleanup EXIT
 
 echo "📦 Copying files to temporary directory..."
 mkdir -p "$PACK_TMP/icons"
-cp extension.js prefs.js translation-helper.js speech.js speech-helper.js metadata.json stylesheet.css "$PACK_TMP/"
+cp extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css "$PACK_TMP/"
 cp -r po schemas "$PACK_TMP/"
 # Ship only icons actually referenced by the code (dynamic
 # fast-translate-{active,paused}-{dark,light} + fast-translate-icon).
-# The atareao/bmc/social leftovers stay in the repo but out of the zip.
+# Include the About page QR; unused social icons stay out of the zip.
 cp icons/fast-translate-active-dark.svg icons/fast-translate-active-light.svg icons/fast-translate-paused-dark.svg icons/fast-translate-paused-light.svg icons/fast-translate-icon.svg icons/fast-translate-icon.png "$PACK_TMP/icons/"
+cp icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg "$PACK_TMP/icons/"
 
 echo "⚡ Compiling GSettings schemas..."
 glib-compile-schemas --strict "$PACK_TMP/schemas/"
@@ -43,7 +44,7 @@ if ! command -v msgfmt >/dev/null 2>&1; then
 fi
 
 echo "🎁 Packing extension via gnome-extensions pack..."
-(cd "$PACK_TMP" && gnome-extensions pack --force --podir=po --extra-source=translation-helper.js --extra-source=speech.js --extra-source=speech-helper.js --extra-source=icons)
+(cd "$PACK_TMP" && gnome-extensions pack --force --podir=po --extra-source=prefs.css --extra-source=interface-language.js --extra-source=translation-helper.js --extra-source=language-data.js --extra-source=language-picker.js --extra-source=speech.js --extra-source=speech-helper.js --extra-source=icons)
 
 echo "💾 Moving package back to project root..."
 # Only replace the old zip after the new one built successfully.

@@ -20,11 +20,11 @@ LIST=$(unzip -Z1 "$ZIP")
 fail() { echo "❌ $1"; exit 1; }
 
 # 1. Required files (mirrors scripts/pack.sh staging)
-for f in extension.js prefs.js translation-helper.js speech.js speech-helper.js metadata.json stylesheet.css \
+for f in extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css \
     schemas/org.gnome.shell.extensions.fast-translate.gschema.xml \
     icons/fast-translate-active-dark.svg icons/fast-translate-active-light.svg \
     icons/fast-translate-paused-dark.svg icons/fast-translate-paused-light.svg \
-    icons/fast-translate-icon.svg icons/fast-translate-icon.png; do
+    icons/fast-translate-icon.svg icons/fast-translate-icon.png icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg; do
     echo "$LIST" | grep -qxF "$f" || fail "missing required file: $f"
 done
 echo "$LIST" | grep -q '^locale/.*/.*\.mo$' || fail "no compiled locale .mo files"
@@ -37,15 +37,28 @@ fi
 # 3. Zip basename must match the metadata uuid
 UUID=$(python3 -c "import json; print(json.load(open('metadata.json'))['uuid'])")
 [ "${ZIP%.shell-extension.zip}" = "$UUID" ] || fail "zip name $ZIP does not match metadata uuid $UUID"
+unzip -p "$ZIP" metadata.json | cmp --silent metadata.json - || fail "packed metadata differs from source"
+
+# Translation filenames and schema must use the active metadata domain.
+DOMAIN=$(python3 -c "import json; print(json.load(open('metadata.json'))['gettext-domain'])")
+grep -qF "gettext-domain=\"$DOMAIN\"" schemas/org.gnome.shell.extensions.fast-translate.gschema.xml \
+    || fail "schema gettext domain does not match metadata"
+for catalog in po/*.po; do
+    language="${catalog##*/}"
+    language="${language%.po}"
+    echo "$LIST" | grep -qxF "locale/$language/LC_MESSAGES/$DOMAIN.mo" \
+        || fail "missing translation for active domain: $language"
+done
 
 # 4. Freshness: every shipped source must be older than the zip.
 # Without this the gate passes on a stale zip after source edits.
 STALE=""
-for f in extension.js prefs.js translation-helper.js speech.js speech-helper.js metadata.json stylesheet.css \
+for f in extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css \
     schemas/org.gnome.shell.extensions.fast-translate.gschema.xml \
     icons/fast-translate-active-dark.svg icons/fast-translate-active-light.svg \
     icons/fast-translate-paused-dark.svg icons/fast-translate-paused-light.svg \
-    icons/fast-translate-icon.svg icons/fast-translate-icon.png; do
+    icons/fast-translate-icon.svg icons/fast-translate-icon.png icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg \
+    po/*.po po/messages.pot; do
     if [ "$f" -nt "$ZIP" ]; then
         STALE="$STALE $f"
     fi

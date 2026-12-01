@@ -5,13 +5,24 @@ echo "🔨 Compiling GSettings schemas..."
 glib-compile-schemas schemas/
 
 echo "📦 Deploying extension to local GNOME directory..."
-EXT_DIR="$HOME/.local/share/gnome-shell/extensions/fast-translate@tazztone.github.io"
+EXTENSION_UUID="$(python3 -c 'import json; print(json.load(open("metadata.json"))["uuid"])')"
+export EXTENSION_UUID
+EXT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$EXTENSION_UUID"
 mkdir -p "$EXT_DIR"
 if [ "$(realpath "$EXT_DIR")" != "$(realpath .)" ]; then
-    cp -rf extension.js prefs.js translation-helper.js speech.js speech-helper.js metadata.json stylesheet.css icons schemas "$EXT_DIR/"
+    cp -rf extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css icons schemas "$EXT_DIR/"
 else
     echo "ℹ️  Extension directory is already linked to project directory."
 fi
+
+# Compile catalogs for the isolated shell as well as the packaged build.
+DOMAIN="$(python3 -c 'import json; print(json.load(open("metadata.json"))["gettext-domain"])')"
+for catalog in po/*.po; do
+    language="${catalog##*/}"
+    language="${language%.po}"
+    mkdir -p "$EXT_DIR/locale/$language/LC_MESSAGES"
+    msgfmt --check -o "$EXT_DIR/locale/$language/LC_MESSAGES/$DOMAIN.mo" "$catalog"
+done
 
 # Read JS code from file
 JS_CODE=$(cat test/eval-test.js)
@@ -25,6 +36,14 @@ export LOG_FILE
 # inherits our terminal — filter it out, keep our own marked-up lines.
 NOISE_FILTER='dbus-daemon|fusermount3|org\.a11y|atspi\.Registry|SpiRegistry daemon|org\.gtk\.vfs|org\.gnome\.(Shell\.CalendarServer|Shell\.Screencast|Shell\.Notifications|Shell\.Extensions|OnlineAccounts|Evolution|Identity|Nautilus|ArchiveManager1|ScreenSaver|Settings\.GlobalShortcuts)|org\.freedesktop\.(portal|impl\.portal|Tracker3|secrets)|goa-daemon|discover_other_daemon|GNOME_KEYRING|ibus-daemon|xdg-desktop-portal|GSConnect|DesktopAppInfo|Connecting to org\.freedesktop\.Tracker|Tracker-WARNING|DING:|Gdk-Message|GLib-GIO-CRITICAL|libedbus|e-backend|evolution-(source-registry|calendar-factory|addressbook-factory)|localsearch|GVFS-RemoteVolumeMonitor|Lost connection to|Broken pipe|cannot open display|ChildExited|Failed to close session|connection is closed|ConnectionStatus|Lost \(or failed to acquire\)|A connection to the bus|wayland|Wayland|libmutter|Clutter-WARNING|Gjs-CRITICAL.*file monitor|TemplatesScriptsManager|DesktopManager|ding\.js|Switcheroo|Gvfs daemon|File-roller|FileOperations|FileManager1|No translation file found|Unable to find default local file monitor|Failed to initialize file monitoring|_onHandleMethodCall.*clipboard|overrides/GLib\.js|core/_common\.js|daemon\.js|gsconnect@|Activating service name|Successfully activated service|became a monitor|Monitoring connection.*closed|^$|GVFS|gvfsd'
 export NOISE_FILTER
+
+# Configure both clients and D-Bus activated services before starting the bus.
+# A new config root gives every run its own dconf DB, including after failures.
+export DCONF_PROFILE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ft-dconf-profile-XXXXXX")"
+printf 'user-db:testdb\n' > "$DCONF_PROFILE_DIR/profile"
+export DCONF_PROFILE="$DCONF_PROFILE_DIR/profile"
+export XDG_CONFIG_HOME="$DCONF_PROFILE_DIR/config"
+mkdir -p "$XDG_CONFIG_HOME"
 
 echo "⚡ Starting isolated DBus session for integration tests (shell log: $LOG_FILE)..."
 set +e
@@ -40,14 +59,11 @@ dbus-run-session bash -c '
     # and leaking every test settings-write into the live desktop. With a
     # private user DB the nested shell starts extension-free and fully
     # isolated; the suite enables only the extension under test.
-    export DCONF_PROFILE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ft-dconf-profile-XXXXXX")"
-    printf 'user-db:testdb\n' > "$DCONF_PROFILE_DIR/profile"
-    export DCONF_PROFILE="$DCONF_PROFILE_DIR/profile"
-
     export GSETTINGS_SCHEMA_DIR="$(pwd)/schemas"
 
     echo "🚀 Starting headless GNOME Shell session..."
-    gnome-shell --headless --virtual-monitor 1024x768 --devkit --unsafe-mode &> "$LOG_FILE" &
+    export WAYLAND_DISPLAY="fast-translate-${DCONF_PROFILE_DIR##*/}"
+    gnome-shell --headless --wayland-display "$WAYLAND_DISPLAY" --virtual-monitor 1024x768 --devkit --unsafe-mode &> "$LOG_FILE" &
     SHELL_PID=$!
 
     cleanup() {
@@ -73,12 +89,13 @@ dbus-run-session bash -c '
     done
 
     echo "⚡ Enabling fast-translate..."
-    gnome-extensions enable fast-translate@tazztone.github.io
+    gnome-extensions enable "$EXTENSION_UUID"
 
     echo "⏳ Waiting for extension to become ACTIVE..."
     INFO=""
     for i in $(seq 1 40); do
-        INFO=$(gnome-extensions info fast-translate@tazztone.github.io 2>/dev/null || echo "Command failed")
+        # Only the CLI output parser uses C; the nested shell retains its test locale.
+        INFO=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>/dev/null || echo "Command failed")
         if echo "$INFO" | grep -q "State: *ACTIVE"; then
             break
         fi
@@ -100,7 +117,7 @@ dbus-run-session bash -c '
     echo "$INFO"
     echo "-----------------------------------"
 
-    if ! echo "$INFO" | grep -q "fast-translate@tazztone.github.io"; then
+    if ! echo "$INFO" | grep -qF "$EXTENSION_UUID"; then
         echo "❌ Integration test failed: Extension could not be found or registered!"
         exit 1
     fi
@@ -108,18 +125,18 @@ dbus-run-session bash -c '
     # Round-trip: disable/enable once more and require a clean return to
     # ACTIVE (catches re-enable crashes and ERROR states reviewers probe for).
     echo "🔁 Testing disable/enable round-trip..."
-    gnome-extensions disable fast-translate@tazztone.github.io
+    gnome-extensions disable "$EXTENSION_UUID"
     for i in $(seq 1 20); do
-        INFO_D=$(gnome-extensions info fast-translate@tazztone.github.io 2>/dev/null || echo "Command failed")
+        INFO_D=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>/dev/null || echo "Command failed")
         if echo "$INFO_D" | grep -qiE "State: *(INACTIVE|DISABLED)"; then
             break
         fi
         sleep 0.5
     done
-    gnome-extensions enable fast-translate@tazztone.github.io
+    gnome-extensions enable "$EXTENSION_UUID"
     INFO2=""
     for i in $(seq 1 40); do
-        INFO2=$(gnome-extensions info fast-translate@tazztone.github.io 2>/dev/null || echo "Command failed")
+        INFO2=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>/dev/null || echo "Command failed")
         if echo "$INFO2" | grep -q "State: *ACTIVE"; then
             break
         fi
@@ -141,6 +158,11 @@ dbus-run-session bash -c '
     # only has ~200ms of wall-clock margin, it must not run under load.
     echo "💤 Letting session settle before tests..."
     sleep 3
+
+    # GTK tests connect only to this headless compositor, never the user display.
+    if [ "${FAST_TRANSLATE_GTK_TESTS:-0}" = 1 ]; then
+        GDK_BACKEND=wayland npm test
+    fi
 
     echo "🧪 Triggering programmatic JS tests via DBus Eval..."
     TRIGGER_OUT=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval "$JS_CODE" 2>&1)

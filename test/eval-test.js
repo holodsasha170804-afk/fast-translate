@@ -1,14 +1,74 @@
 global.testRunnerResult = null;
 global.testRunnerPromise = (async () => {
+    let restoreSettings = () => {};
     try {
         const Main = await import("resource:///org/gnome/shell/ui/main.js");
-        const ext = Main.extensionManager.lookup("fast-translate@tazztone.github.io");
+        const ext = Main.extensionManager.lookup("fast-translate@holodsasha170804-afk.github.io");
         if (!ext) {
             return { success: false, error: "Extension not found" };
         }
+        const Gettext = await import("gettext");
+        const _ = Gettext.domain(ext.metadata["gettext-domain"]).gettext;
+        const GLibModule = (await import("gi://GLib")).default;
+        const GioModule = (await import("gi://Gio")).default;
+        const SoupModule = (await import("gi://Soup?version=3.0")).default;
+        const ClutterModule = (await import("gi://Clutter")).default;
+        const StModule = (await import("gi://St")).default;
         const indicator = ext.stateObj ? ext.stateObj._indicator : null;
         if (!indicator) {
             return { success: false, error: "Indicator not found" };
+        }
+        const expectedTranslate = GLibModule.getenv("FAST_TRANSLATE_EXPECTED_TRANSLATE");
+        if (expectedTranslate && _("Translate") !== expectedTranslate) {
+            return { success: false, error: "Nested shell did not load the requested gettext catalog: " + _("Translate") + ", LANGUAGE=" + GLibModule.getenv("LANGUAGE") + ", locale=" + Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null) };
+        }
+        const panelLabels = [
+            [indicator.translateBtn.label, _("Translate")],
+            [indicator.autoPasteSwitch.label.text, _("Auto Paste from clipboard")],
+            [indicator.autoTranslateSwitch.label.text, _("Auto Translate")],
+            [indicator.autoCopySwitch.label.text, _("Auto Copy to clipboard")],
+            [indicator.settingsMenuItem.label.text, _("Settings")],
+            [indicator.inputEntry.hint_text, _("Type or paste text...")],
+            [indicator.outputEntry.hint_text, _("Translation will appear here...")],
+        ];
+        for (const [actual, expected] of panelLabels) {
+            if (actual !== expected) return { success: false, error: "Mixed panel language: " + actual + " != " + expected };
+        }
+        // Optional visual artifact from the isolated shell, never the live desktop.
+        const screenshotPath = GLibModule.getenv("FAST_TRANSLATE_TEST_SCREENSHOT");
+        if (screenshotPath) {
+            await import("resource:///org/gnome/shell/ui/screenshot.js");
+            const ShellModule = (await import("gi://Shell")).default;
+            Main.overview.hide();
+            await new Promise(resolve => GLibModule.timeout_add(GLibModule.PRIORITY_DEFAULT, 500, () => {
+                resolve();
+                return GLibModule.SOURCE_REMOVE;
+            }));
+            indicator.menu.open();
+            await new Promise(resolve => GLibModule.timeout_add(GLibModule.PRIORITY_DEFAULT, 500, () => {
+                resolve();
+                return GLibModule.SOURCE_REMOVE;
+            }));
+            const stream = GioModule.File.new_for_path(screenshotPath).replace(null, false, GioModule.FileCreateFlags.REPLACE_DESTINATION, null);
+            try {
+                await new ShellModule.Screenshot().screenshot(false, stream);
+                stream.close(null);
+                indicator._toggleLanguageSelector(true, true);
+                await new Promise(resolve => GLibModule.timeout_add(GLibModule.PRIORITY_DEFAULT, 350, () => {
+                    resolve();
+                    return GLibModule.SOURCE_REMOVE;
+                }));
+                const pickerStream = GioModule.File.new_for_path(screenshotPath + '.picker.png').replace(null, false, GioModule.FileCreateFlags.REPLACE_DESTINATION, null);
+                try {
+                    await new ShellModule.Screenshot().screenshot(false, pickerStream);
+                } finally {
+                    pickerStream.close(null);
+                    indicator._toggleLanguageSelector(true, false);
+                }
+            } finally {
+                if (!stream.is_closed()) stream.close(null);
+                indicator.menu.close();
+            }
         }
 
         // Test 0: Settings hygiene + ship-state defaults audit.
@@ -34,16 +94,17 @@ global.testRunnerPromise = (async () => {
                 try { if (_settingsSnapshot[_k] != null) indicator._settings.set_value(_k, _settingsSnapshot[_k]); } catch (e) {}
             }
         };
+        restoreSettings = _restoreSettingsSnapshot;
         for (const _k of TOUCHED_KEYS) {
             try { indicator._settings.reset(_k); } catch (e) {}
         }
         // Pump the mainloop so the reset propagates through _loadPreferences.
         const _pumpMainloop = () => new Promise(resolve => {
-            const GLib = imports.gi.GLib;
+            const GLib = GLibModule;
             GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => { resolve(); return GLib.SOURCE_REMOVE; });
         });
         const _waitMainloop = milliseconds => new Promise(resolve => {
-            const GLib = imports.gi.GLib;
+            const GLib = GLibModule;
             GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => { resolve(); return GLib.SOURCE_REMOVE; });
         });
         await _pumpMainloop();
@@ -119,6 +180,8 @@ global.testRunnerPromise = (async () => {
         if (!indicator.copyBtn) return { success: false, error: "copyBtn missing" };
 
         // Test 2: Swap Action
+        indicator._settings.set_enum('source-lang', 6);
+        indicator._settings.set_enum('target-lang', 7);
         indicator.inputEntry.get_clutter_text().set_text("Hello");
         indicator.outputEntry.get_clutter_text().set_text("World");
         indicator.swapBtn.emit('clicked', 0);
@@ -143,13 +206,13 @@ global.testRunnerPromise = (async () => {
         let mockSession = null;
         let mockMessage = null;
 
-        const Soup = imports.gi.Soup;
+        const Soup = SoupModule;
         let interceptedBody = null;
         const originalSetRequestBody = Soup.Message.prototype.set_request_body_from_bytes;
         Soup.Message.prototype.set_request_body_from_bytes = function(contentType, bytes) {
             try {
                 const data = bytes.get_data();
-                interceptedBody = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(data) : imports.byteArray.toString(data);
+                interceptedBody = new TextDecoder().decode(data);
             } catch (e) {
                 // Ignore conversion errors
             }
@@ -170,7 +233,7 @@ global.testRunnerPromise = (async () => {
         Soup.Message.prototype.set_request_body_from_bytes = originalSetRequestBody;
 
         // Verify button changed label to "Cancel"
-        if (indicator.translateBtn.label !== "Cancel") {
+        if (indicator.translateBtn.label !== _("Cancel")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             return { success: false, error: "Translate button did not change to Cancel during operation" };
         }
@@ -209,11 +272,11 @@ global.testRunnerPromise = (async () => {
 
         const originalSendReadFinish = indicator._httpSession.send_and_read_finish;
         indicator._httpSession.send_and_read_finish = function(result) {
-            const GLib = imports.gi.GLib;
+            const GLib = GLibModule;
             const text = JSON.stringify({
                 translations: [{ text: "Bonjour" }]
             });
-            return typeof TextEncoder !== 'undefined' ? new GLib.Bytes(new TextEncoder().encode(text)) : new GLib.Bytes(imports.byteArray.fromString(text));
+            return new GLib.Bytes(new TextEncoder().encode(text));
         };
 
         // Call the callback
@@ -226,7 +289,7 @@ global.testRunnerPromise = (async () => {
             return { success: false, error: "Translation did not populate outputEntry correctly" };
         }
 
-        if (indicator.translateBtn.label !== "Translate") {
+        if (indicator.translateBtn.label !== _("Translate")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
             return { success: false, error: "Translate button label did not reset to Translate after success" };
@@ -244,7 +307,7 @@ global.testRunnerPromise = (async () => {
         Soup.Message.prototype.set_request_body_from_bytes = function(contentType, bytes) {
             try {
                 const data = bytes.get_data();
-                googleInterceptedBody = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(data) : imports.byteArray.toString(data);
+                googleInterceptedBody = new TextDecoder().decode(data);
             } catch (e) {
                 // Ignore conversion errors
             }
@@ -266,7 +329,7 @@ global.testRunnerPromise = (async () => {
         Soup.Message.prototype.set_request_body_from_bytes = originalSetRequestBodyGoogle;
 
         // Verify button changed label to "Cancel"
-        if (indicator.translateBtn.label !== "Cancel") {
+        if (indicator.translateBtn.label !== _("Cancel")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
             indicator._settings.set_enum('translation-service', originalService);
@@ -316,9 +379,9 @@ global.testRunnerPromise = (async () => {
         Object.defineProperty(googleMockMessage, 'status_code', { get: () => 200, configurable: true });
 
         indicator._httpSession.send_and_read_finish = function(result) {
-            const GLib = imports.gi.GLib;
+            const GLib = GLibModule;
             const text = JSON.stringify([[["Bonjour", "Hello", null, null, 10]], null, "en"]);
-            return typeof TextEncoder !== 'undefined' ? new GLib.Bytes(new TextEncoder().encode(text)) : new GLib.Bytes(imports.byteArray.fromString(text));
+            return new GLib.Bytes(new TextEncoder().encode(text));
         };
 
         // Call the callback
@@ -332,7 +395,7 @@ global.testRunnerPromise = (async () => {
             return { success: false, error: "Google Translate: Translation did not populate outputEntry correctly" };
         }
 
-        if (indicator.translateBtn.label !== "Translate") {
+        if (indicator.translateBtn.label !== _("Translate")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
             indicator._settings.set_enum('translation-service', originalService);
@@ -358,7 +421,7 @@ global.testRunnerPromise = (async () => {
         // Trigger translation again
         indicator.translateBtn.emit('clicked', 0);
 
-        if (indicator.translateBtn.label !== "Cancel") {
+        if (indicator.translateBtn.label !== _("Cancel")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
             return { success: false, error: "Translate button did not transition to Cancel for Cancel test" };
@@ -375,32 +438,128 @@ global.testRunnerPromise = (async () => {
 
         // Simulate Gio.IOErrorEnum.CANCELLED in send_and_read_finish
         indicator._httpSession.send_and_read_finish = function(result) {
-            const Gio = imports.gi.Gio;
-            const GLib = imports.gi.GLib;
+            const Gio = GioModule;
+            const GLib = GLibModule;
             throw new GLib.Error(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED, "Operation was cancelled");
         };
 
         // Run the callback to finish the cancellation flow
         mockCallback(mockSession, "dummy_result");
 
-        if (indicator.errorLabel.text !== "Cancelled") {
+        if (indicator.errorLabel.text !== _("Cancelled")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
             return { success: false, error: "Error label did not show 'Cancelled' on abort" };
         }
 
-        if (indicator.translateBtn.label !== "Translate") {
+        if (indicator.translateBtn.label !== _("Translate")) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
             return { success: false, error: "Translate button did not reset to Translate after cancellation" };
         }
 
-        // Test 6: Toggle inline language selectors
+        // Test 6: Searchable popovers preserve the translation fields and stable settings.
         try {
+            const sourceBefore = indicator._settings.get_enum('source-lang');
+            const targetBefore = indicator._settings.get_enum('target-lang');
+            const serviceBefore = indicator._settings.get_enum('translation-service');
+            indicator.inputEntry.set_text('');
+            indicator.outputEntry.set_text('');
+            indicator._settings.set_enum('translation-service', 1);
+            indicator.menu.open();
+            await _waitMainloop(50);
             indicator._toggleLanguageSelector(true, true);
+            await _waitMainloop(50);
+            const sourcePicker = indicator.sourcePicker;
+            if (sourcePicker.frequentGroup.visible) throw new Error('Favorites must be hidden on a fresh profile');
+            if (!sourcePicker.menu.isOpen || !indicator.menu.isOpen || !indicator.inputWrapper.visible || !indicator.outputWrapper.visible)
+                throw new Error('Language popover hid the translation UI or closed its parent');
+            sourcePicker.searchEntry.set_text('русский');
+            let visible = sourcePicker.rows.filter(row => row.button.visible);
+            if (!visible.some(row => row.option.code === 'RU') || visible.some(row => row.option.code === 'EN'))
+                throw new Error('Native-name search failed');
+            sourcePicker.searchEntry.set_text('cestina');
+            visible = sourcePicker.rows.filter(row => row.button.visible);
+            if (visible.length !== 1 || visible[0].option.code !== 'CS')
+                throw new Error('Accent-insensitive search failed');
+            sourcePicker.searchEntry.grab_key_focus();
+            sourcePicker._onKey({get_key_symbol: () => ClutterModule.KEY_Down});
+            if (global.stage.get_key_focus() !== visible[0].button) throw new Error('Arrow-key navigation failed');
+            sourcePicker._onKey({get_key_symbol: () => ClutterModule.KEY_Up});
+            sourcePicker.searchEntry.set_text('not-a-language');
+            if (!sourcePicker.empty.visible || sourcePicker.rows.some(row => row.button.visible))
+                throw new Error('Empty search state failed');
+            sourcePicker.searchEntry.set_text('uk');
+            sourcePicker.searchEntry.clutter_text.emit('activate');
+            await _waitMainloop(50);
+            if (indicator._source_lang !== 'UK' || sourcePicker.menu.isOpen || !indicator.menu.isOpen)
+                throw new Error('Keyboard selection failed or closed the parent menu');
+            const active = sourcePicker.rows.find(row => row.option.code === 'UK');
+            if (active.check.opacity !== 255) throw new Error('Selected language checkmark missing');
+            if (JSON.parse(indicator._settings.get_string('source-language-history')).UK.events.length !== 1)
+                throw new Error('Language usage was not recorded');
+            indicator._toggleLanguageSelector(true, true);
+            await _waitMainloop(50);
+            const copies = sourcePicker.rows.filter(row => row.option.code === 'UK');
+            if (copies.length !== 2 || !copies.every(row => row.check.opacity === 255))
+                throw new Error('Frequent and full lists must both mark the selected language');
+            if (!sourcePicker.frequentGroup.visible) throw new Error('Frequent container missing');
+            if (sourcePicker.rows.filter(row => row.frequent).length > 5) throw new Error('Too many favorites');
+            if (screenshotPath) {
+                const adjustment = sourcePicker.scroll.vadjustment || sourcePicker.scroll.vscroll.adjustment;
+                const fullCopy = copies.find(row => !row.frequent);
+                adjustment.value = fullCopy.button.get_allocation_box().y1;
+                await _waitMainloop(75);
+                const ShellModule = (await import('gi://Shell')).default;
+                const stream = GioModule.File.new_for_path(screenshotPath + '.frequent.png').replace(null, false, GioModule.FileCreateFlags.REPLACE_DESTINATION, null);
+                try { await new ShellModule.Screenshot().screenshot(false, stream); }
+                finally { stream.close(null); }
+            }
+            sourcePicker.searchEntry.set_text('uk');
+            if (!copies.every(row => row.button.visible)) throw new Error('Search must find both copies');
+            const favoriteCopy = copies.find(row => row.frequent);
+            if (!favoriteCopy.removeButton) throw new Error('Favorite remove action missing');
+            const sourceChoice = indicator._settings.get_enum('source-lang');
+            favoriteCopy.removeButton.emit('clicked', 0);
+            await _waitMainloop(50);
+            if (!sourcePicker.menu.isOpen || indicator._settings.get_enum('source-lang') !== sourceChoice)
+                throw new Error('Removing a favorite closed the menu or changed the language');
+            const remainingCopy = sourcePicker.rows.filter(row => row.option.code === 'UK');
+            if (remainingCopy.length !== 1 || remainingCopy[0].frequent || remainingCopy[0].check.opacity !== 255)
+                throw new Error('Full-list selection was not preserved after removing a favorite');
+            if (sourcePicker.frequentGroup.visible) throw new Error('Empty favorites section stayed visible');
+            if (!JSON.parse(indicator._settings.get_string('source-language-history')).UK.dismissed)
+                throw new Error('Favorite dismissal was not persisted');
+            indicator._toggleLanguageSelector(true, false);
+            indicator._toggleLanguageSelector(true, true);
+            await _waitMainloop(50);
+            if (sourcePicker.rows.some(row => row.frequent && row.option.code === 'UK'))
+                throw new Error('Dismissed favorite reappeared after reopening');
+            sourcePicker.rows.find(row => !row.frequent && row.option.code === 'UK').button.emit('clicked', 0);
+            await _waitMainloop(50);
+            indicator._toggleLanguageSelector(true, true);
+            await _waitMainloop(50);
+            if (!sourcePicker.rows.some(row => row.frequent && row.option.code === 'UK'))
+                throw new Error('Explicit reselection did not restore a favorite');
             indicator._toggleLanguageSelector(true, false);
             indicator._toggleLanguageSelector(false, true);
-            indicator._toggleLanguageSelector(false, false);
+            await _waitMainloop(50);
+            const targetPicker = indicator.targetPicker;
+            if (targetPicker.rows.some(row => row.option.code === 'AUTO')) throw new Error('Auto detection appeared as target');
+            targetPicker.searchEntry.set_text('HI');
+            if (!targetPicker.rows.some(row => row.button.visible && row.option.code === 'HI')) throw new Error('Expanded Google languages missing');
+            targetPicker._onKey({get_key_symbol: () => ClutterModule.KEY_Escape});
+            if (targetPicker.menu.isOpen || !indicator.menu.isOpen) throw new Error('Escape closed the parent menu');
+            const hindi = targetPicker.rows.find(row => row.option.code === 'HI').option;
+            indicator._settings.set_enum('target-lang', hindi.index);
+            indicator._settings.set_enum('translation-service', 0);
+            await _waitMainloop(50);
+            if (indicator._target_lang !== 'EN-US' || targetPicker.rows.some(row => row.option.code === 'HI'))
+                throw new Error('Provider filtering or incompatible-target fallback failed');
+            indicator._settings.set_enum('translation-service', serviceBefore);
+            indicator._settings.set_enum('source-lang', sourceBefore);
+            indicator._settings.set_enum('target-lang', targetBefore);
+            indicator.menu.close();
         } catch (e) {
             indicator._httpSession.send_and_read_async = originalSendReadAsync;
             indicator._httpSession.send_and_read_finish = originalSendReadFinish;
@@ -573,11 +732,11 @@ global.testRunnerPromise = (async () => {
                 indicator._translateClipboardShortcut();
                 await _waitMainloop(75);
                 const timeoutLoading = indicator._quickTranslateLoading;
-                if (!timeoutLoading || timeoutLoading.label.text !== "Still translating…") {
+                if (!timeoutLoading || timeoutLoading.label.text !== _("Still translating…")) {
                     return { success: false, error: "Slow Quick Translate request did not modify its status text" };
                 }
                 await _waitMainloop(75);
-                if (timeoutLoading.label.text !== "Translation timed out" ||
+                if (timeoutLoading.label.text !== _("Translation timed out") ||
                     !timeoutLoading.retryButton.visible) {
                     return { success: false, error: "Quick Translate timeout did not expose retry" };
                 }
@@ -632,7 +791,7 @@ global.testRunnerPromise = (async () => {
 
         // Test 8a: virtual Ctrl+C is emitted in the exact press/release order.
         try {
-            const Clutter = imports.gi.Clutter;
+            const Clutter = ClutterModule;
             const originalVirtualKeyboard = indicator._virtualKeyboard;
             const originalLayoutCheck = indicator._isNonLatinLayoutActive;
             const events = [];
@@ -738,7 +897,7 @@ global.testRunnerPromise = (async () => {
         // Test 8b: clipboard insertion helpers preserve the distinct button
         // (replace all) and Ctrl+V (replace selection / insert at cursor) semantics.
         try {
-            const St = imports.gi.St;
+            const St = StModule;
             const Clipboard = St.Clipboard.get_default();
             const originalGetText = Clipboard.get_text;
             let mockClipboardText = "Replacement text";
@@ -785,13 +944,13 @@ global.testRunnerPromise = (async () => {
         // Test 8c: opening the panel reads the clipboard only when Auto Paste
         // is enabled, and Auto Translate schedules exactly one request.
         try {
-            const St = imports.gi.St;
-            const GLib = imports.gi.GLib;
+            const St = StModule;
+            const GLib = GLibModule;
             const Clipboard = St.Clipboard.get_default();
             const originalGetText = Clipboard.get_text;
             const originalTrigger = indicator._triggerTranslation;
-            const originalAutoPaste = indicator.autoPasteSwitch.state;
-            const originalAutoTranslate = indicator.autoTranslateSwitch.state;
+            const originalAutoPaste = indicator._settings.get_boolean('auto-paste');
+            const originalAutoTranslate = indicator._settings.get_boolean('auto-translate');
             let readCount = 0;
             let triggerCount = 0;
 
@@ -805,36 +964,40 @@ global.testRunnerPromise = (async () => {
 
             try {
                 indicator.menu.close();
-                indicator.autoPasteSwitch.setToggleState(false);
-                indicator.autoTranslateSwitch.setToggleState(false);
+                indicator._settings.set_boolean('auto-paste', false);
+                indicator._settings.set_boolean('auto-translate', false);
+                await _pumpMainloop();
                 indicator.menu.open();
                 if (readCount !== 0) {
                     return { success: false, error: "Panel read the clipboard while Auto Paste was disabled" };
                 }
                 indicator.menu.close();
 
-                indicator.autoPasteSwitch.setToggleState(true);
+                indicator._settings.set_boolean('auto-paste', true);
+                await _pumpMainloop();
                 indicator.menu.open();
                 if (readCount !== 1 || indicator.inputEntry.get_clutter_text().get_text() !== "Panel clipboard text") {
                     return { success: false, error: "Auto Paste did not fill the panel input" };
                 }
                 indicator.menu.close();
 
-                indicator.autoTranslateSwitch.setToggleState(true);
+                indicator._settings.set_boolean('auto-translate', true);
+                await _pumpMainloop();
                 indicator.menu.open();
                 await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 800, () => {
                     resolve();
                     return GLib.SOURCE_REMOVE;
                 }));
                 if (triggerCount !== 1) {
-                    return { success: false, error: "Panel Auto Paste/Auto Translate expected 1 request, got " + triggerCount };
+                    return { success: false, error: "Panel Auto Paste/Auto Translate expected 1 request, got " + triggerCount + ", open=" + indicator.menu.isOpen + ", auto=" + indicator.autoTranslateSwitch.state + ", stored=" + indicator._settings.get_boolean('auto-translate') + ", pending=" + indicator._typingDebounceId + ", reads=" + readCount };
                 }
             } finally {
                 indicator.menu.close();
                 Clipboard.get_text = originalGetText;
                 indicator._triggerTranslation = originalTrigger;
-                indicator.autoPasteSwitch.setToggleState(originalAutoPaste);
-                indicator.autoTranslateSwitch.setToggleState(originalAutoTranslate);
+                indicator._settings.set_boolean('auto-paste', originalAutoPaste);
+                indicator._settings.set_boolean('auto-translate', originalAutoTranslate);
+                await _pumpMainloop();
                 if (indicator._typingDebounceId) {
                     GLib.Source.remove(indicator._typingDebounceId);
                     indicator._typingDebounceId = null;
@@ -847,7 +1010,7 @@ global.testRunnerPromise = (async () => {
         // Test 8d: Quick Translate keeps the visible popup, auto-copy, and
         // background-copy modes that were previously used by the old gesture.
         try {
-            const St = imports.gi.St;
+            const St = StModule;
             const Clipboard = St.Clipboard.get_default();
             const originalSetText = Clipboard.set_text;
             const originalTranslateIndependent = indicator._translateTextIndependent;
@@ -908,7 +1071,7 @@ global.testRunnerPromise = (async () => {
         // with auto-translate OFF no debounce is even armed (synchronous check,
         // no wall-clock wait so the Eval stays well within the poll window).
         try {
-            const GLib = imports.gi.GLib;
+            const GLib = GLibModule;
             const origTrigger = indicator._triggerTranslation;
             let triggerCount = 0;
             indicator._triggerTranslation = function() {
@@ -1019,7 +1182,7 @@ global.testRunnerPromise = (async () => {
             edgeWin.destroy();
 
             // Verify escape key event destroys the window
-            let Clutter = imports.gi.Clutter;
+            let Clutter = ClutterModule;
             let mockEvent = {
                 get_key_symbol: () => Clutter.KEY_Escape
             };
@@ -1064,7 +1227,7 @@ global.testRunnerPromise = (async () => {
                 if (httpIssued10) return { success: false, error: 'Test 10: panel path sent HTTP over insecure URL' };
                 if (panelCb10) return { success: false, error: 'Test 10: panel path invoked callback after https refusal' };
                 if (indicator._cancellable !== null) return { success: false, error: 'Test 10: panel path leaked cancellable after refusal' };
-                if (indicator.translateBtn.label !== 'Translate') return { success: false, error: 'Test 10: panel Translate button stuck after refusal' };
+                if (indicator.translateBtn.label !== _('Translate')) return { success: false, error: 'Test 10: panel Translate button stuck after refusal' };
                 const errText10 = String(indicator.errorLabel ? indicator.errorLabel.text : '');
                 if (!errText10.includes('https')) return { success: false, error: 'Test 10: panel path did not surface the https error, got: ' + errText10 };
 
@@ -1112,10 +1275,10 @@ global.testRunnerPromise = (async () => {
         // since GSettings validates API writes) degrades to sl=auto and a
         // working translation — never a TypeError crash.
         {
-            const GLib12 = imports.gi.GLib;
+            const GLib12 = GLibModule;
             const DCONF_SRC = '/org/gnome/shell/extensions/fast-translate/source-lang';
             const [okR12, outR12] = GLib12.spawn_sync(null, ['dconf', 'read', DCONF_SRC], null, GLib12.SpawnFlags.SEARCH_PATH, null);
-            const savedSrc12 = okR12 ? imports.byteArray.toString(outR12).trim() : '';
+            const savedSrc12 = okR12 ? new TextDecoder().decode(outR12).trim() : '';
             const origService12 = indicator._settings.get_enum('translation-service');
             const origAsync12 = indicator._httpSession.send_and_read_async;
             const origFinish12 = indicator._httpSession.send_and_read_finish;
@@ -1142,13 +1305,13 @@ global.testRunnerPromise = (async () => {
                 if (!uri12.includes('sl=auto')) return { success: false, error: 'Test 12: expected sl=auto in request, got: ' + uri12 };
                 Object.defineProperty(capturedMsg12, 'status_code', { get: () => 200, configurable: true });
                 indicator._httpSession.send_and_read_finish = function(result) {
-                    const GLib = imports.gi.GLib;
+                    const GLib = GLibModule;
                     const text = JSON.stringify([[["Hola", "Hello", null, null, 1]], null, "en"]);
                     return new GLib.Bytes(new TextEncoder().encode(text));
                 };
                 capturedCb12(capturedSession12, 'dummy_result');
                 if (out12 !== 'Hola') return { success: false, error: 'Test 12: degraded translation did not return output' };
-                if (indicator.translateBtn.label !== 'Translate') return { success: false, error: 'Test 12: button stuck after degraded translation' };
+                if (indicator.translateBtn.label !== _('Translate')) return { success: false, error: 'Test 12: button stuck after degraded translation' };
                 if (indicator._cancellable !== null) return { success: false, error: 'Test 12: cancellable leaked after degraded translation' };
             } finally {
                 indicator._httpSession.send_and_read_async = origAsync12;
@@ -1166,11 +1329,36 @@ global.testRunnerPromise = (async () => {
         indicator._httpSession.send_and_read_async = originalSendReadAsync;
         indicator._httpSession.send_and_read_finish = originalSendReadFinish;
 
-        _restoreSettingsSnapshot();
+        // Interface overrides must update the live panel without changing text
+        // or the Shell session locale. Restore even if an assertion fails.
+        const localeSettings = indicator._settings;
+        const savedInterfaceLanguage = localeSettings.get_string('interface-language');
+        const sessionLocale = Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null);
+        localeSettings.set_boolean('auto-translate', false);
+        await _pumpMainloop();
+        indicator.inputEntry.set_text('Interface language test');
+        indicator.outputEntry.set_text('Preserved translation');
+        try {
+            for (const [language, label] of [['ru', 'Перевести'], ['en', 'Translate'], ['de', 'Übersetzen']]) {
+                localeSettings.set_string('interface-language', language);
+                await _waitMainloop(150);
+                const current = ext.stateObj._indicator;
+                if (current.translateBtn.label !== label) throw new Error('Interface override failed: ' + language);
+                if (current.inputEntry.get_text() !== 'Interface language test' || current.outputEntry.get_text() !== 'Preserved translation')
+                    throw new Error('Interface override lost translation text');
+                if (Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null) !== sessionLocale)
+                    throw new Error('Interface override changed the Shell locale');
+            }
+        } finally {
+            localeSettings.set_string('interface-language', savedInterfaceLanguage);
+            await _waitMainloop(150);
+        }
+
         return { success: true };
     } catch (e) {
-        try { _restoreSettingsSnapshot(); } catch (_) {}
         return { success: false, error: e.message || String(e) };
+    } finally {
+        restoreSettings();
     }
 })();
 

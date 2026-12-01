@@ -1,0 +1,939 @@
+# Simplified Chinese translation for Fast Translate.
+# Copyright (C) 2026 Fast Translate contributors
+# This file is distributed under the same license as Fast Translate.
+# Updated for Fast Translate, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: fast-translate@holodsasha170804-afk.github.io\n"
+"Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/fast-translate/"
+"issues\n"
+"POT-Creation-Date: 2026-11-30 16:02+0100\n"
+"PO-Revision-Date: 2026-11-30 14:00+0100\n"
+"Last-Translator: Fast Translate contributors\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: extension.js:209
+msgid ""
+"Unable to read text. Check your connection, language support and GStreamer "
+"audio installation."
+msgstr ""
+"无法朗读文本。请检查网络连接、语言支持及 GStreamer 音频组件是否已安装。"
+
+#: extension.js:278
+msgid "Auto Paste from clipboard"
+msgstr "自动粘贴剪贴板内容"
+
+#: extension.js:287 prefs.js:293
+msgid "Auto Translate"
+msgstr "自动翻译"
+
+#: extension.js:295
+msgid "Auto Copy to clipboard"
+msgstr "自动复制到剪贴板"
+
+#: extension.js:316
+msgid "Settings"
+msgstr "设置"
+
+#: extension.js:343
+msgid "Automatically paste clipboard text when menu opens"
+msgstr "打开菜单时自动粘贴剪贴板文本"
+
+#: extension.js:344
+msgid "Translate input text automatically while typing"
+msgstr "输入时自动翻译文本"
+
+#: extension.js:345
+msgid "Copy translation results to clipboard automatically"
+msgstr "自动将翻译结果复制到剪贴板"
+
+#: extension.js:346
+msgid "Open extension preferences"
+msgstr "打开扩展设置"
+
+#: extension.js:743 extension.js:772
+msgid "Could not copy the selected text"
+msgstr "无法复制所选文本"
+
+#: extension.js:763
+msgid "Release the shortcut keys and try again"
+msgstr "请松开快捷键后重试"
+
+#: extension.js:857
+msgid "Select text and try again"
+msgstr "请选择文本后重试"
+
+#: extension.js:907 extension.js:1199
+#, javascript-format
+msgid "Text too long (max %d characters)"
+msgstr "文本过长（最多 %d 个字符）"
+
+#: extension.js:923 extension.js:1681
+msgid "Cancel"
+msgstr "取消"
+
+#: extension.js:931 extension.js:1776
+msgid "Language selection adjusted for the selected service."
+msgstr "已根据所选服务调整语言选择。"
+
+#: extension.js:933 extension.js:957 extension.js:977 extension.js:1008
+#: extension.js:1022 extension.js:1045 extension.js:1064 extension.js:1585
+msgid "Translate"
+msgstr "翻译"
+
+#: extension.js:951 extension.js:1002 extension.js:1217 extension.js:1261
+msgid "Invalid URL"
+msgstr "无效的 URL"
+
+#: extension.js:954 extension.js:1005 extension.js:1050 extension.js:1091
+#: extension.js:1094 extension.js:1219 extension.js:1263 extension.js:1288
+#: extension.js:1318 extension.js:1321 extension.js:1329
+msgid "Error"
+msgstr "错误"
+
+#: extension.js:974 extension.js:1254
+msgid "DeepL URL must use https://"
+msgstr "DeepL URL 必须以 https:// 开头"
+
+#: extension.js:1048
+msgid "Cancelled"
+msgstr "已取消"
+
+#: extension.js:1082 extension.js:1137
+msgid "Translated"
+msgstr "翻译完成"
+
+#: extension.js:1087 extension.js:1314
+msgid "Rate-limited or blocked by Google Translate. Please try again later."
+msgstr "Google 翻译限制或阻止了请求。请稍后重试。"
+
+#: extension.js:1089 extension.js:1316
+msgid "Auth failed (403): check API key and URL in settings"
+msgstr "身份验证失败 (403)：请检查设置中的 API 密钥和 URL"
+
+#: extension.js:1460
+msgid "Translate text first to detect its language."
+msgstr "请先翻译文本以检测其语言。"
+
+#: extension.js:1474
+msgid "From"
+msgstr "源语言"
+
+#: extension.js:1476
+msgid "To"
+msgstr "目标语言"
+
+#: extension.js:1488
+msgid "Type or paste text..."
+msgstr "输入或粘贴文本…"
+
+#: extension.js:1617
+msgid "Translation will appear here..."
+msgstr "翻译结果将显示在这里…"
+
+#: extension.js:1676
+msgid "Swap languages"
+msgstr "交换语言"
+
+#: extension.js:1677
+msgid "Paste from clipboard"
+msgstr "从剪贴板粘贴"
+
+#: extension.js:1678
+msgid "Clear text"
+msgstr "清空文本"
+
+#: extension.js:1679
+msgid "Copy translation to clipboard"
+msgstr "将翻译复制到剪贴板"
+
+#: extension.js:1681
+msgid "Cancel translation"
+msgstr "取消翻译"
+
+#: extension.js:1681
+msgid "Translate text"
+msgstr "翻译文本"
+
+#: extension.js:1684
+msgid "Source language: "
+msgstr "源语言："
+
+#: extension.js:1684 extension.js:2285 translation-helper.js:121
+msgid "Auto"
+msgstr "自动"
+
+#: extension.js:1687
+msgid "Target language: "
+msgstr "目标语言："
+
+#: extension.js:1838
+msgid "Speech is available for text up to 500 characters"
+msgstr "朗读支持最多 500 个字符的文本"
+
+#: extension.js:1839
+msgid "Read aloud"
+msgstr "朗读"
+
+#: extension.js:1839
+msgid "Stop reading"
+msgstr "停止朗读"
+
+#: extension.js:1956 extension.js:1990
+msgid "Translating…"
+msgstr "正在翻译…"
+
+#: extension.js:1998
+msgid "Retry"
+msgstr "重试"
+
+#: extension.js:2173
+msgid "Still translating…"
+msgstr "仍在翻译…"
+
+#: extension.js:2180
+msgid "Translation timed out"
+msgstr "翻译超时"
+
+#: extension.js:2417
+msgid "Auto Copy"
+msgstr "自动复制"
+
+#: language-picker.js:11
+msgid "Auto (detect)"
+msgstr "自动检测"
+
+#: language-picker.js:12
+msgid "Remove from frequently used"
+msgstr "从常用语言中移除"
+
+#: language-picker.js:38
+msgid "Search language…"
+msgstr "搜索语言…"
+
+#: language-picker.js:43
+msgid "Frequently used"
+msgstr "常用语言"
+
+#: language-picker.js:48
+msgid "All languages"
+msgstr "所有语言"
+
+#: language-picker.js:54
+msgid "No languages found"
+msgstr "未找到语言"
+
+#: prefs.js:90
+msgid "Preferences"
+msgstr "首选项"
+
+#: prefs.js:97
+msgid "General"
+msgstr "常规"
+
+#: prefs.js:98
+msgid "Google needs no key. DeepL needs an API key."
+msgstr "Google 无需密钥。DeepL 需要 API 密钥。"
+
+#: prefs.js:103
+msgid "Interface language"
+msgstr "界面语言"
+
+#: prefs.js:104
+msgid "The panel updates immediately. Reopen preferences to apply here."
+msgstr "面板会立即更新。请重新打开首选项以在此处应用语言。"
+
+#: prefs.js:106
+msgid "System default"
+msgstr "跟随系统"
+
+#: prefs.js:124
+msgid "Translation Service"
+msgstr "翻译服务"
+
+#: prefs.js:144
+msgid "Source Language"
+msgstr "源语言"
+
+#: prefs.js:145
+msgid "Default source language"
+msgstr "默认源语言"
+
+#: prefs.js:166
+msgid "Target Language"
+msgstr "目标语言"
+
+#: prefs.js:167
+msgid "Default target language"
+msgstr "默认目标语言"
+
+#: prefs.js:207
+msgid "DeepL"
+msgstr "DeepL"
+
+#: prefs.js:208
+msgid "API key and advanced options. Only used when DeepL is selected."
+msgstr "API 密钥和高级选项。仅在选择 DeepL 时使用。"
+
+#: prefs.js:214
+msgid "API Key"
+msgstr "API 密钥"
+
+#: prefs.js:224
+msgid "Advanced"
+msgstr "高级"
+
+#: prefs.js:225
+msgid "URL, formality and formatting"
+msgstr "URL、正式程度和格式"
+
+#: prefs.js:231
+msgid "API URL"
+msgstr "API URL"
+
+#: prefs.js:239
+msgid "Default"
+msgstr "默认"
+
+#: prefs.js:239
+msgid "More formal"
+msgstr "更正式"
+
+#: prefs.js:239
+msgid "Less formal"
+msgstr "更随意"
+
+#: prefs.js:243
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:200
+msgid "Formality"
+msgstr "正式程度"
+
+#: prefs.js:244
+msgid "Prefer formal or informal wording"
+msgstr "偏好正式或非正式措辞"
+
+#: prefs.js:259
+msgid "Split Sentences"
+msgstr "拆分句子"
+
+#: prefs.js:260
+msgid "Split input into sentences before translating"
+msgstr "翻译前将输入文本拆分为句子"
+
+#: prefs.js:268
+msgid "Preserve Formatting"
+msgstr "保留格式"
+
+#: prefs.js:269
+msgid "Keep capitalization, spacing and newlines"
+msgstr "保留大小写、空格和换行"
+
+#: prefs.js:276
+msgid "Panel Popup"
+msgstr "顶栏弹出菜单"
+
+#: prefs.js:277
+msgid "What happens when the top-bar popup opens."
+msgstr "打开顶栏弹出菜单时的行为。"
+
+#: prefs.js:284
+msgid "Auto Paste"
+msgstr "自动粘贴"
+
+#: prefs.js:285
+msgid "Fill input with clipboard when popup opens"
+msgstr "打开菜单时填入剪贴板内容"
+
+#: prefs.js:294 prefs.js:656
+msgid "Translate while typing"
+msgstr "输入时翻译"
+
+#: prefs.js:302
+msgid "Auto Copy Result"
+msgstr "自动复制结果"
+
+#: prefs.js:303
+msgid "Copy panel result to clipboard"
+msgstr "将菜单中的翻译结果复制到剪贴板"
+
+#: prefs.js:310
+msgid "Quick Translate"
+msgstr "快速翻译"
+
+#: prefs.js:311
+msgid ""
+"Select text in any application, then use the shortcut to copy and translate "
+"it."
+msgstr "在任意应用中选择文本，然后使用快捷键复制并翻译。"
+
+#: prefs.js:316
+msgid "Quick Translate Shortcut"
+msgstr "快速翻译快捷键"
+
+#: prefs.js:317 prefs.js:345
+msgid ""
+"Click this row, then press keys to set the shortcut. Press Esc to clear it."
+msgstr "点击此行后按下所需快捷键。按 Esc 清除。"
+
+#: prefs.js:333
+msgid "None"
+msgstr "无"
+
+#: prefs.js:346
+msgid "Press keys now, Esc to clear…"
+msgstr "请按下快捷键，按 Esc 清除…"
+
+#: prefs.js:413
+msgid "Auto Copy Popup Result"
+msgstr "自动复制弹窗结果"
+
+#: prefs.js:414
+msgid "Copy popup result to clipboard"
+msgstr "将弹窗结果复制到剪贴板"
+
+#: prefs.js:422
+msgid "Run in Background"
+msgstr "在后台运行"
+
+#: prefs.js:423
+msgid "Translate without showing the popup. The result is always copied."
+msgstr "翻译时不显示弹窗。结果始终会复制到剪贴板。"
+
+#: prefs.js:431
+msgid "Background Notification"
+msgstr "后台通知"
+
+#: prefs.js:432
+msgid "Show the result in a notification when running in background"
+msgstr "在后台运行时通过通知显示结果"
+
+#: prefs.js:445
+msgid "System"
+msgstr "系统"
+
+#: prefs.js:452
+msgid "Panel Notification"
+msgstr "菜单翻译通知"
+
+#: prefs.js:453
+msgid "Also show a notification when a panel translation finishes"
+msgstr "菜单中的翻译完成时也显示通知"
+
+#: prefs.js:461
+msgid "About"
+msgstr "关于"
+
+#: prefs.js:469
+msgid ""
+"Translate selected text in a floating popup or enter text in the GNOME top "
+"bar."
+msgstr "在浮动弹窗中翻译所选文本，或在 GNOME 顶栏中输入文本。"
+
+#: prefs.js:496
+msgid "Support development"
+msgstr "支持开发"
+
+#: prefs.js:515
+msgid "Enjoy Fast Translate?"
+msgstr "喜欢 Fast Translate？"
+
+#: prefs.js:521
+msgid ""
+"Support independent development and help make Fast Translate even better."
+msgstr "支持独立开发，让 Fast Translate 变得更好。"
+
+#: prefs.js:528 prefs.js:535
+msgid "Buy me a coffee"
+msgstr "请喝杯咖啡"
+
+#: prefs.js:540 prefs.js:544
+msgid "Show QR Code"
+msgstr "显示二维码"
+
+#: prefs.js:567
+msgid "Support Alex"
+msgstr "支持 Alex"
+
+#: prefs.js:586
+msgid "Buy Me a Coffee QR code for Alex"
+msgstr "Alex 的 Buy Me a Coffee 二维码"
+
+#: prefs.js:594
+msgid "Scan with your phone to support development."
+msgstr "用手机扫描以支持开发。"
+
+#: prefs.js:621
+msgid "Project"
+msgstr "项目"
+
+#: prefs.js:622
+msgid "Maintainer"
+msgstr "维护者"
+
+#: prefs.js:623
+msgid "Source Code"
+msgstr "源代码"
+
+#: prefs.js:624
+msgid "User Guide"
+msgstr "使用指南"
+
+#: prefs.js:624
+msgid "Setup, shortcuts and translation services"
+msgstr "设置、快捷键和翻译服务"
+
+#: prefs.js:625
+msgid "Report an Issue"
+msgstr "报告问题"
+
+#: prefs.js:625
+msgid "Share a bug report or suggest an improvement"
+msgstr "报告错误或提出改进建议"
+
+#: prefs.js:629
+msgid "Privacy"
+msgstr "隐私"
+
+#: prefs.js:630
+msgid "Clipboard access and online services"
+msgstr "剪贴板访问和在线服务"
+
+#: prefs.js:633
+msgid ""
+"Quick Translate copies the selected text with a simulated Ctrl+C. Pasting "
+"and Auto Paste read the clipboard; Copy, Auto Copy and background mode write "
+"results to it. Translation sends text to Google Translate or DeepL. Read "
+"aloud sends up to 500 characters to Google, even when using DeepL, and "
+"requires gst-play-1.0 with MP3 support."
+msgstr ""
+"快速翻译通过模拟 Ctrl+C 复制所选文本。粘贴和自动粘贴会读取剪贴板；复制、自动"
+"复制和后台模式会将结果写入剪贴板。翻译时，文本会发送至 Google 翻译或 DeepL。"
+"朗读时，即使使用 DeepL，也会向 Google 发送最多 500 个字符，并且需要安装支持 "
+"MP3 的 gst-play-1.0。"
+
+#: prefs.js:644
+msgid "Credits"
+msgstr "致谢"
+
+#: prefs.js:645
+msgid "Original Author"
+msgstr "原作者"
+
+#: prefs.js:646
+msgid "Previous Maintainer"
+msgstr "前维护者"
+
+#: prefs.js:647
+msgid "License"
+msgstr "许可证"
+
+#: prefs.js:647
+msgid "MIT · Free and open source"
+msgstr "MIT · 自由开源软件"
+
+#: prefs.js:658
+msgid "Translate while typing. May be rate-limited."
+msgstr "输入时翻译。请求频率可能受到限制。"
+
+#: translation-helper.js:122
+msgid "Bulgarian"
+msgstr "保加利亚语"
+
+#: translation-helper.js:123
+msgid "Czech"
+msgstr "捷克语"
+
+#: translation-helper.js:124
+msgid "Danish"
+msgstr "丹麦语"
+
+#: translation-helper.js:125
+msgid "German"
+msgstr "德语"
+
+#: translation-helper.js:126
+msgid "Greek"
+msgstr "希腊语"
+
+#: translation-helper.js:127
+msgid "English"
+msgstr "英语"
+
+#: translation-helper.js:128
+msgid "English British"
+msgstr "英语（英国）"
+
+#: translation-helper.js:129
+msgid "English American"
+msgstr "英语（美国）"
+
+#: translation-helper.js:130
+msgid "Spanish"
+msgstr "西班牙语"
+
+#: translation-helper.js:131
+msgid "Estonian"
+msgstr "爱沙尼亚语"
+
+#: translation-helper.js:132
+msgid "Finnish"
+msgstr "芬兰语"
+
+#: translation-helper.js:133
+msgid "French"
+msgstr "法语"
+
+#: translation-helper.js:134
+msgid "Hungarian"
+msgstr "匈牙利语"
+
+#: translation-helper.js:135
+msgid "Indonesian"
+msgstr "印度尼西亚语"
+
+#: translation-helper.js:136
+msgid "Italian"
+msgstr "意大利语"
+
+#: translation-helper.js:137
+msgid "Japanese"
+msgstr "日语"
+
+#: translation-helper.js:138
+msgid "Lithuanian"
+msgstr "立陶宛语"
+
+#: translation-helper.js:139
+msgid "Latvian"
+msgstr "拉脱维亚语"
+
+#: translation-helper.js:140
+msgid "Dutch"
+msgstr "荷兰语"
+
+#: translation-helper.js:141
+msgid "Polish"
+msgstr "波兰语"
+
+#: translation-helper.js:142
+msgid "Portuguese"
+msgstr "葡萄牙语"
+
+#: translation-helper.js:143
+msgid "Portuguese Brazilian"
+msgstr "葡萄牙语（巴西）"
+
+#: translation-helper.js:144
+msgid "Romanian"
+msgstr "罗马尼亚语"
+
+#: translation-helper.js:145
+msgid "Russian"
+msgstr "俄语"
+
+#: translation-helper.js:146
+msgid "Slovak"
+msgstr "斯洛伐克语"
+
+#: translation-helper.js:147
+msgid "Slovenian"
+msgstr "斯洛文尼亚语"
+
+#: translation-helper.js:148
+msgid "Swedish"
+msgstr "瑞典语"
+
+#: translation-helper.js:149
+msgid "Turkish"
+msgstr "土耳其语"
+
+#: translation-helper.js:150
+msgid "Chinese"
+msgstr "中文"
+
+#: translation-helper.js:151
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+#: translation-helper.js:152
+msgid "Ukrainian"
+msgstr "乌克兰语"
+
+#: translation-helper.js:153
+msgid "Korean"
+msgstr "韩语"
+
+#: translation-helper.js:154
+msgid "Norwegian Bokmål"
+msgstr "挪威语（书面语）"
+
+#: translation-helper.js:155
+msgid "Hebrew"
+msgstr "希伯来语"
+
+#: translation-helper.js:156
+msgid "Thai"
+msgstr "泰语"
+
+#: translation-helper.js:157
+msgid "Vietnamese"
+msgstr "越南语"
+
+#: translation-helper.js:158
+msgid "Hindi"
+msgstr "印地语"
+
+#: translation-helper.js:159
+msgid "Bengali"
+msgstr "孟加拉语"
+
+#: translation-helper.js:160
+msgid "Persian"
+msgstr "波斯语"
+
+#: translation-helper.js:161
+msgid "Urdu"
+msgstr "乌尔都语"
+
+#: translation-helper.js:162
+msgid "Tamil"
+msgstr "泰米尔语"
+
+#: translation-helper.js:163
+msgid "Telugu"
+msgstr "泰卢固语"
+
+#: translation-helper.js:164
+msgid "Marathi"
+msgstr "马拉地语"
+
+#: translation-helper.js:165
+msgid "Gujarati"
+msgstr "古吉拉特语"
+
+#: translation-helper.js:166
+msgid "Kannada"
+msgstr "卡纳达语"
+
+#: translation-helper.js:167
+msgid "Malayalam"
+msgstr "马拉雅拉姆语"
+
+#: translation-helper.js:168
+msgid "Punjabi"
+msgstr "旁遮普语"
+
+#: translation-helper.js:169
+msgid "Swahili"
+msgstr "斯瓦希里语"
+
+#: translation-helper.js:170
+msgid "Afrikaans"
+msgstr "南非荷兰语"
+
+#: translation-helper.js:171
+msgid "Albanian"
+msgstr "阿尔巴尼亚语"
+
+#: translation-helper.js:172
+msgid "Belarusian"
+msgstr "白俄罗斯语"
+
+#: translation-helper.js:173
+msgid "Bosnian"
+msgstr "波斯尼亚语"
+
+#: translation-helper.js:174
+msgid "Catalan"
+msgstr "加泰罗尼亚语"
+
+#: translation-helper.js:175
+msgid "Croatian"
+msgstr "克罗地亚语"
+
+#: translation-helper.js:176
+msgid "Icelandic"
+msgstr "冰岛语"
+
+#: translation-helper.js:177
+msgid "Irish"
+msgstr "爱尔兰语"
+
+#: translation-helper.js:178
+msgid "Macedonian"
+msgstr "马其顿语"
+
+#: translation-helper.js:179
+msgid "Malay"
+msgstr "马来语"
+
+#: translation-helper.js:180
+msgid "Serbian"
+msgstr "塞尔维亚语"
+
+#: translation-helper.js:181
+msgid "Armenian"
+msgstr "亚美尼亚语"
+
+#: translation-helper.js:182
+msgid "Azerbaijani"
+msgstr "阿塞拜疆语"
+
+#: translation-helper.js:183
+msgid "Georgian"
+msgstr "格鲁吉亚语"
+
+#: translation-helper.js:184
+msgid "Kazakh"
+msgstr "哈萨克语"
+
+#: translation-helper.js:185
+msgid "Uzbek"
+msgstr "乌兹别克语"
+
+#: translation-helper.js:186
+msgid "Chinese Traditional"
+msgstr "繁体中文"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:175
+msgid "Translation service"
+msgstr "翻译服务"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:176
+msgid "The translation service to use (DeepL or Google Translate)"
+msgstr "要使用的翻译服务（DeepL 或 Google 翻译）"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:180
+msgid "Source language"
+msgstr "源语言"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:181
+msgid "Language of the text to be translated"
+msgstr "待翻译文本的语言"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:185
+msgid "Target language"
+msgstr "目标语言"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:186
+msgid "The language into which the text should be translated"
+msgstr "文本要翻译成的语言"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:190
+msgid "Split sentences"
+msgstr "拆分句子"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:191
+msgid ""
+"Sets whether the translation engine should first split the input into "
+"sentences"
+msgstr "设置翻译引擎是否应先将输入拆分为句子"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:195
+msgid "Preserve formatting"
+msgstr "保留格式"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:196
+msgid ""
+"Sets whether the translation engine should respect the original formatting, "
+"even if it would usually correct some aspects"
+msgstr "设置翻译引擎是否应保留原始格式，即使它通常会进行调整"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:201
+msgid ""
+"Sets whether the translated text should lean towards formal or informal "
+"language"
+msgstr "设置译文应偏向正式还是非正式用语"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:205
+msgid "Url"
+msgstr "API URL"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:206
+msgid "The url of DeepL"
+msgstr "DeepL 服务的 URL"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:210
+msgid "DeepL API key"
+msgstr "DeepL API 密钥"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:211
+msgid "Set DeepL API key"
+msgstr "设置 DeepL API 密钥"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:215
+msgid "Quick Translate shortcut"
+msgstr "快速翻译快捷键"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:216
+msgid ""
+"Shortcut to copy the active text selection and translate it in a floating "
+"popup"
+msgstr "复制当前所选文本并在浮动弹窗中翻译的快捷键"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:220
+msgid "Show notifications"
+msgstr "显示通知"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:221
+msgid "Show notifications on translation"
+msgstr "翻译时显示通知"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:225
+msgid "Auto paste"
+msgstr "自动粘贴"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:226
+msgid "Paste automatically the content of the clipboard in the input text box"
+msgstr "自动将剪贴板内容粘贴到输入框"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:230
+msgid "Auto copy"
+msgstr "自动复制"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:231
+msgid "Copy automatically the content of the output box in the clipboard"
+msgstr "自动将输出框内容复制到剪贴板"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:235
+msgid "Floating Auto Copy"
+msgstr "自动复制弹窗结果"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:236
+msgid ""
+"Copy automatically the content of the floating translation window to the "
+"clipboard"
+msgstr "自动将浮动翻译窗口的内容复制到剪贴板"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:240
+msgid "Background Mode"
+msgstr "在后台运行"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:241
+msgid ""
+"Translate in background when Quick Translate is triggered instead of showing "
+"the floating window"
+msgstr "触发快速翻译时在后台翻译，而不显示浮动窗口"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:245
+msgid "Show Notification in Background Mode"
+msgstr "后台通知"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:246
+msgid "Display a notification when background translation finishes"
+msgstr "后台翻译完成时显示通知"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:250
+msgid "Auto translate"
+msgstr "自动翻译"
+
+#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:251
+msgid ""
+"Translate automatically the content of the input box and the set the result "
+"in the output box"
+msgstr "自动翻译输入框中的内容，并在输出框中显示结果"
