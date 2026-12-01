@@ -6,11 +6,43 @@
   <p><a href="#install">Install</a> · <a href="#how-to-use">How to use</a> · <a href="#translation-services">Translation services</a></p>
 </div>
 
-![Quick Translate demo showing a German sentence selected in an app and its English translation in a floating popup](screenshots/fast-translate-banner-animated-slow.gif)
+![Quick Translate demo showing a German sentence selected in an app and its English translation in a floating popup](screenshots/fast-translate-banner-animated.gif)
 
 ## Install
 
-On a GNOME Shell 45–50 desktop, install Git, Node.js with npm, Python 3 with `venv` support, and the tools `gnome-extensions`, `glib-compile-schemas`, `msgfmt` (gettext), and `unzip`.
+### Requirements
+
+| Purpose | Requirements |
+| --- | --- |
+| Run the extension | GNOME Shell 45–50 and libsoup 3 with GObject Introspection bindings. |
+| Open preferences | GTK 4 and libadwaita with GObject Introspection bindings. |
+| Translate online | An internet connection. Google requires no API key; DeepL requires your own API key. |
+| Read aloud (optional) | `gst-play-1.0`, a GStreamer MP3 decoder, working audio output and an internet connection. Translation still works without these audio components. |
+| Build and install from source | Git, Node.js/npm, Python 3 with `venv`, `gnome-extensions`, `glib-compile-schemas`, `msgfmt` (gettext), and `unzip`. Node.js and Python are not needed to run an already installed extension. |
+
+On Ubuntu, install the runtime libraries with:
+
+```bash
+sudo apt install gir1.2-soup-3.0 gir1.2-gtk-4.0 gir1.2-adw-1
+```
+
+For read aloud, also install:
+
+```bash
+sudo apt install gstreamer1.0-plugins-base-apps gstreamer1.0-plugins-good
+```
+
+`gstreamer1.0-plugins-base-apps` provides `gst-play-1.0`; `gstreamer1.0-plugins-good` includes an MP3 decoder. Playback also needs an audio output plugin compatible with your desktop's sound service.
+
+### Build and install from source
+
+On Ubuntu, install the build tools in addition to the runtime libraries above:
+
+```bash
+sudo apt install git nodejs npm python3 python3-venv gettext unzip libglib2.0-bin
+```
+
+The `gnome-extensions` command is supplied by GNOME Shell. Then clone and deploy:
 
 ```bash
 git clone https://github.com/holodsasha170804-afk/fast-translate.git
@@ -18,7 +50,11 @@ cd fast-translate
 npm run deploy
 ```
 
-The deploy script builds, installs, and enables the extension for your user. If the icon does not appear, sign out of GNOME and sign back in. Use **Settings** at the bottom of the top-bar popup or open **Fast Translate** in the **Extensions** app to change preferences.
+The deploy script builds, installs, and enables the extension for your user. It does **not** install system dependencies: install the packages above first. On the first build, it downloads the `shexli` static analyzer into a project-local Python virtual environment, which also requires internet access.
+
+If the icon does not appear, sign out of GNOME and sign back in. Use **Settings** at the bottom of the top-bar popup or open **Fast Translate** in the **Extensions** app to change preferences.
+
+The package is named `fast-translate@holodsasha170804-afk.github.io.shell-extension.zip`. If upgrading from an earlier fork, disable the previous installation in Extensions before enabling this one: the UUID has changed, so GNOME treats it as a separate extension. Your existing Fast Translate settings are retained because the settings schema and path are unchanged.
 
 ## How to use
 
@@ -30,15 +66,23 @@ Enable **Run in Background** to copy the translation directly to your clipboard.
 
 ### Translate from the top bar
 
+Choose **From** and **To** using searchable language menus. Search by a native or translated name, an English name, or a language code. The catalog includes 66 language variants; availability depends on Google Translate or DeepL. Auto detection is available only for the source language. If changing services makes a selection unavailable, the source resets to Auto and the target to English (US), only for the affected field. Existing supported selections are kept.
+
 Click the **Fast Translate** icon. Type or paste text, pick your languages, and select **Translate**. Turn on **Auto Paste** to load clipboard text when the popup opens, **Auto Translate** to translate as you type, or **Auto Copy** to copy the result automatically.
 
-![Fast Translate top-bar demo showing text entry and the translated result](screenshots/fast-translate-panel-animated-no-arrow.gif)
+![Fast Translate top-bar demo showing text entry and the translated result](screenshots/fast-translate-panel-animated.gif)
+
+Language menus keep up to five frequently selected languages in a separate fixed section above the complete alphabetical list. A language remains in the full list and is marked as selected in both places. The frequent section is hidden until you make a selection. Ranking counts selections in the last seven days, plus a baseline weight of 0.25 for every previously used language. Old languages remain after inactivity, but one recent selection outranks inactive history. Equal scores prefer the most recently selected language. History is local and separate for source and target; earlier lifetime counters migrate as historical entries without inventing recent activity.
+
+Use the small cross beside a frequent language to remove it from that section without changing the selected language or the full list. Removal resets its ranking history and persists across restarts. Selecting it again from the full list starts a new history.
 
 ### Read aloud
 
-Click the speaker next to the original or translated text. Playback supports up to 500 Unicode characters and requires `gst-play-1.0` with GStreamer MP3 playback support.
+Click the speaker next to the original or translated text. Playback supports up to 500 Unicode characters. See [Requirements](#requirements) for the optional GStreamer packages needed for audio.
 
 ## Translation services
+
+Choose **General → Interface language** in preferences to use the system language or select English, German, Spanish, Dutch, Russian, French, Portuguese or Simplified Chinese. The panel updates immediately and keeps your text; reopen preferences to apply the language there. The default follows the GNOME session language. This setting affects only Fast Translate and is independent of the source and target languages selected for translation.
 
 Translation and read aloud require an internet connection.
 
