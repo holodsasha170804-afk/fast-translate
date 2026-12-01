@@ -19,9 +19,17 @@ if (localeDir) {
         throw new Error('GJS did not load the requested locale from the packaged catalog');
     }
 }
-globalThis.preferencesTestTranslate = translate;
 
+const schemaDir = GLib.dir_make_tmp('fast-translate-prefs-XXXXXX');
+GLib.setenv('GSETTINGS_BACKEND', 'memory', true);
 try {
+    const compiler = Gio.Subprocess.new(
+        ['glib-compile-schemas', '--strict', '--targetdir', schemaDir, 'schemas'],
+        Gio.SubprocessFlags.NONE);
+    compiler.wait_check(null);
+    const schema = Gio.SettingsSchemaSource.new_from_directory(schemaDir, null, false)
+        .lookup(metadata['settings-schema'], false);
+    globalThis.preferencesTestSettings = () => new Gio.Settings({settings_schema: schema});
     // 1. Read prefs.js content
     const file = Gio.File.new_for_path('prefs.js');
     const [, content] = file.load_contents(null);
@@ -30,10 +38,12 @@ try {
     code = code.replace("from './translation-helper.js'", "from '../translation-helper.js'");
     code = code.replace("from './language-data.js'", "from '../language-data.js'");
     code = code.replace("from './interface-language.js'", "from '../interface-language.js'");
+    if (localeDir)
+        code = code.replace('${this.path}/locale/${locale}', '${GLib.getenv("FAST_TRANSLATE_TEST_LOCALEDIR")}/${locale}');
 
     // 2. Rewrite imports to use a mock base class that runs standalone
     code = code.replace(
-        /import\s+\{\s*ExtensionPreferences,\s*gettext\s+as\s+systemGettext\s*\}\s+from\s+["']resource:\/\/\/org\/gnome\/Shell\/Extensions\/js\/extensions\/prefs.js["'];/,
+        /import\s+\{\s*ExtensionPreferences\s*\}\s+from\s+["']resource:\/\/\/org\/gnome\/Shell\/Extensions\/js\/extensions\/prefs.js["'];/,
         `
         class ExtensionPreferences {
             constructor(metadata) {
@@ -42,31 +52,9 @@ try {
             }
             initTranslations() {}
             getSettings() {
-                return {
-                    settings_schema: {
-                        get_key: (name) => ({
-                            get_range: () => ({
-                                deep_unpack: () => [null, {
-                                    deep_unpack: () => ['Option1', 'Option2']
-                                }]
-                            })
-                        })
-                    },
-                    get_enum: () => 0,
-                    set_enum: () => {},
-                    get_int: () => 2000,
-                    set_int: () => {},
-                    get_boolean: () => false,
-                    get_string: () => 'system',
-                    set_string: () => {},
-                    set_boolean: () => {},
-                    connect: () => {},
-                    bind: () => {},
-                    get_strv: () => ['<Super>t']
-                };
+                return globalThis.preferencesTestSettings();
             }
         }
-        const systemGettext = globalThis.preferencesTestTranslate;
         `
     );
 
@@ -88,18 +76,11 @@ try {
     const mockModule = await import('file://' + tempFile.get_path());
     const FastTranslatePreferences = mockModule.default;
     const prefsInstance = new FastTranslatePreferences({
+        ...metadata,
         version: 1,
         description: 'Test'
     });
 
-    // 6. Test fillPreferencesWindow
-    const mockWindow = new Adw.PreferencesWindow();
-    prefsInstance.fillPreferencesWindow(mockWindow);
-
-    // 6b. Credential hygiene: the API key row must be masked
-    // (Adw.PasswordEntryRow), never a plaintext Adw.EntryRow.
-    // Note: PasswordEntryRow subclasses EntryRow, so the negative check
-    // must exclude subclass instances.
     const findWidget = (root, pred) => {
         if (pred(root)) return root;
         let child = root.get_first_child ? root.get_first_child() : null;
@@ -110,10 +91,99 @@ try {
         }
         return null;
     };
+    const settings = globalThis.preferencesTestSettings();
+    const shortcutKey = 'keybinding-translate-clipboard';
+    const findConfirm = window => findWidget(window,
+        w => w instanceof Gtk.Button && w.label === translate('Confirm settings'));
+    const openPreferences = () => {
+        const window = new Adw.PreferencesWindow();
+        prefsInstance.fillPreferencesWindow(window);
+        return window;
+    };
+    const pumpEvents = () => {
+        const context = GLib.MainContext.default();
+        while (context.pending()) context.iteration(false);
+    };
+    const selectLanguage = (row, index) => {
+        const popover = findWidget(row, widget => widget instanceof Gtk.Popover);
+        popover?.popup();
+        pumpEvents();
+        const list = popover && findWidget(popover, widget => widget instanceof Gtk.ListView);
+        if (!list || !popover.get_mapped())
+            throw new Error('The language selector did not open its popover');
+        list.model.select_item(index, true);
+        list.emit('activate', index);
+        pumpEvents();
+        if (row.selected !== index)
+            throw new Error('The language selector did not apply the clicked item');
+    };
+    const draft = openPreferences();
+    const formOrder = [];
+    findWidget(draft, widget => {
+        if (widget instanceof Adw.SwitchRow && widget.title === translate('Panel Notification'))
+            formOrder.push('notifications');
+        if (widget instanceof Gtk.ShortcutLabel && widget.accelerator === '<Control><Alt>e') {
+            const group = widget.get_ancestor(Adw.PreferencesGroup.$gtype);
+            if (group?.title !== translate('Quick Translate'))
+                throw new Error('The shortcut must be in the Quick Translate group');
+            formOrder.push('shortcut');
+        }
+        if (widget instanceof Gtk.Button && widget.label === translate('Confirm settings'))
+            formOrder.push('confirm');
+        return false;
+    });
+    if (formOrder.join(',') !== 'shortcut,notifications,confirm')
+        throw new Error('The confirmation button must follow the setup settings');
+    if (settings.get_strv(shortcutKey).length)
+        throw new Error('First setup must propose a shortcut without saving it');
+    const serviceRow = findWidget(draft,
+        w => w instanceof Adw.ComboRow && w.title === translate('Translation Service'));
+    serviceRow.selected = 0;
+    if (findConfirm(draft).sensitive || settings.get_enum('translation-service') !== 1)
+        throw new Error('DeepL requires a key and the service must remain a draft');
+    const draftLanguage = findWidget(draft,
+        w => w instanceof Adw.ComboRow && w.title === translate('Interface language'));
+    draft.present();
+    pumpEvents();
+    const draftPage = draft.get_visible_page();
+    selectLanguage(draftLanguage, 1);
+    const translatedService = findWidget(draft,
+        w => w instanceof Adw.ComboRow && w.title === 'Translation Service');
+    if (!draft.get_mapped() || draft.get_visible_page() !== draftPage ||
+        translatedService !== serviceRow || translatedService.selected !== 0 ||
+        settings.get_string('interface-language') !== 'system')
+        throw new Error('Changing the interface language must keep the staged service and language');
+    draft.destroy();
+    if (settings.get_boolean('setup-complete') || settings.get_strv(shortcutKey).length)
+        throw new Error('Closing setup saved unconfirmed settings');
+    const setup = openPreferences();
+    findConfirm(setup).emit('clicked');
+    if (!settings.get_boolean('setup-complete') || settings.get_strv(shortcutKey)[0] !== '<Control><Alt>e')
+        throw new Error('Confirming setup did not save the selected shortcut');
+    setup.destroy();
+    console.log('✅ First-time setup validation successful!');
+
+    const mockWindow = openPreferences();
+    if (findConfirm(mockWindow)) throw new Error('Setup reappeared after confirmation');
     const interfaceRow = findWidget(mockWindow,
         w => w instanceof Adw.ComboRow && w.title === translate('Interface language'));
     if (!interfaceRow || interfaceRow.model.get_n_items() !== 9 || interfaceRow.selected !== 0)
         throw new Error('Interface language selector must include system default and eight languages');
+    if (localeDir) {
+        mockWindow.present();
+        pumpEvents();
+        const page = mockWindow.get_visible_page();
+        selectLanguage(interfaceRow, 5);
+        const russian = findWidget(mockWindow,
+            w => w instanceof Adw.ComboRow && w.title === 'Язык интерфейса');
+        if (!mockWindow.get_mapped() || mockWindow.get_visible_page() !== page ||
+            russian !== interfaceRow || russian.selected !== 5 ||
+            settings.get_string('interface-language') !== 'ru')
+            throw new Error('An open preferences window must switch to Russian immediately');
+        selectLanguage(russian, 0);
+        if (!findWidget(mockWindow, w => w instanceof Adw.ComboRow && w.title === translate('Interface language')))
+            throw new Error('An open preferences window must switch back to the system language');
+    }
     console.log('✅ Interface language selector validation successful!');
     const maskedKeyRow = findWidget(mockWindow,
         (w) => (w instanceof Adw.PasswordEntryRow) && w.get_title && w.get_title() === translate('API Key'));
@@ -176,4 +246,8 @@ try {
     console.error('❌ Preferences validation failed:', e);
     // Exit with failure code
     System.exit(1);
+} finally {
+    const compiled = Gio.File.new_for_path(schemaDir).get_child('gschemas.compiled');
+    if (compiled.query_exists(null)) compiled.delete(null);
+    Gio.File.new_for_path(schemaDir).delete(null);
 }

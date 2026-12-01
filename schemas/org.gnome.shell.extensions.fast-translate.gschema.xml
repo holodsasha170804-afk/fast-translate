@@ -210,8 +210,11 @@
             <summary>DeepL API key</summary>
             <description>Set DeepL API key</description>
         </key>
+        <key name="setup-complete" type="b">
+            <default>false</default>
+        </key>
         <key name="keybinding-translate-clipboard" type="as">
-            <default><![CDATA[['<Control><Alt>e']]]></default>
+            <default>[]</default>
             <summary>Quick Translate shortcut</summary>
             <description>Shortcut to copy the active text selection and translate it in a floating popup</description>
         </key>

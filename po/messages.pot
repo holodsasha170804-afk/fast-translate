@@ -243,10 +243,6 @@ msgstr ""
 msgid "Interface language"
 msgstr ""
 
-#: prefs.js:104
-msgid "The panel updates immediately. Reopen preferences to apply here."
-msgstr ""
-
 #: prefs.js:106
 msgid "System default"
 msgstr ""
@@ -931,4 +927,28 @@ msgstr ""
 msgid ""
 "Translate automatically the content of the input box and the set the result "
 "in the output box"
+msgstr ""
+
+#: extension.js:1906 prefs.js:97 prefs.js:103
+msgid "First-time setup"
+msgstr ""
+
+#: prefs.js:104
+msgid "Choose your translation service, languages and Quick Translate shortcut. Confirm your settings to enable translation."
+msgstr ""
+
+#: prefs.js:424
+msgid "Confirm settings"
+msgstr ""
+
+#: prefs.js:429
+msgid "Finish setup"
+msgstr ""
+
+#: prefs.js:430
+msgid "Quick Translate copies the selection through the clipboard and sends it to your chosen translation service. Clear the shortcut to keep Quick Translate off."
+msgstr ""
+
+#: prefs.js:438
+msgid "Enter a DeepL API key to continue."
 msgstr ""

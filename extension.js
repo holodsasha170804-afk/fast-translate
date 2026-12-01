@@ -533,6 +533,7 @@ var FastTranslate = GObject.registerClass(
         }
 
         _bindShortcut() {
+            if (!this._settings.get_strv(SHORTCUT_SETTING_KEY).some(Boolean)) return;
             Main.wm.addKeybinding(
                 SHORTCUT_SETTING_KEY,
                 this._settings,
@@ -1879,10 +1880,34 @@ export default class FastTranslateExtension extends Extension {
     enable() {
         this._localeSettings = this.getSettings();
         interfaceText.setLanguage('system');
-        this._indicator = new FastTranslate(this);
-        Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
+        this._replaceIndicator();
+        this._setupChangedId = this._localeSettings.connect('changed::setup-complete', () => this._replaceIndicator());
+        if (!this._localeSettings.get_boolean('setup-complete')) {
+            this._setupOpenId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                this._setupOpenId = null;
+                if (!this._localeSettings.get_boolean('setup-complete')) this.openPreferences();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
         this._localeChangedId = this._localeSettings.connect('changed::interface-language', () => this._applyInterfaceLanguage());
         this._applyInterfaceLanguage();
+    }
+
+    _replaceIndicator() {
+        this._indicator?.destroy();
+        if (this._localeSettings.get_boolean('setup-complete')) {
+            this._indicator = new FastTranslate(this);
+        } else {
+            this._indicator = new PanelMenu.Button(0.5, 'Fast Translate');
+            this._indicator.add_child(new St.Icon({
+                gicon: Gio.icon_new_for_string(`${this.path}/icons/fast-translate-icon.svg`),
+                style_class: 'system-status-icon',
+            }));
+            const setupItem = new PopupMenu.PopupMenuItem(_('First-time setup'));
+            setupItem.connect('activate', () => this.openPreferences());
+            this._indicator.menu.addMenuItem(setupItem);
+        }
+        Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
     }
 
     _refreshInterface() {
@@ -1891,11 +1916,13 @@ export default class FastTranslateExtension extends Extension {
             this._localeReloadId = null;
             const old = this._indicator;
             if (!old) return GLib.SOURCE_REMOVE;
+            if (!old.inputEntry) {
+                this._replaceIndicator();
+                return GLib.SOURCE_REMOVE;
+            }
             const input = old.inputEntry.get_text(), output = old.outputEntry.get_text();
             const open = old.menu.isOpen, detected = old._detectedSource, outputLanguage = old._outputLanguage;
-            old.destroy();
-            this._indicator = new FastTranslate(this);
-            Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
+            this._replaceIndicator();
             this._indicator._restoringInterface = true;
             if (open) this._indicator.menu.open();
             this._indicator.inputEntry.set_text(input);
@@ -1940,6 +1967,8 @@ export default class FastTranslateExtension extends Extension {
         this._localeCancellable?.cancel();
         this._localeCancellable = null;
         if (this._localeReloadId) { GLib.Source.remove(this._localeReloadId); this._localeReloadId = null; }
+        if (this._setupOpenId) { GLib.Source.remove(this._setupOpenId); this._setupOpenId = null; }
+        if (this._setupChangedId) { this._localeSettings.disconnect(this._setupChangedId); this._setupChangedId = null; }
         if (this._localeChangedId) { this._localeSettings.disconnect(this._localeChangedId); this._localeChangedId = null; }
         this._localeSettings = null;
         // Idempotent: enable() may have failed partway, or disable() may run twice.

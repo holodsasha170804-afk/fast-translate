@@ -251,10 +251,6 @@ msgstr "Google no necesita clave. DeepL necesita una clave de API."
 msgid "Interface language"
 msgstr "Idioma de la interfaz"
 
-#: prefs.js:104
-msgid "The panel updates immediately. Reopen preferences to apply here."
-msgstr "El panel se actualiza al instante. Vuelve a abrir las preferencias para aplicar el idioma aquí."
-
 #: prefs.js:106
 msgid "System default"
 msgstr "Idioma del sistema"
@@ -961,3 +957,27 @@ msgid ""
 msgstr ""
 "Traducir automáticamente el texto de entrada y mostrar el resultado en el "
 "campo de salida"
+
+#: extension.js:1906 prefs.js:97 prefs.js:103
+msgid "First-time setup"
+msgstr "Configuración inicial"
+
+#: prefs.js:104
+msgid "Choose your translation service, languages and Quick Translate shortcut. Confirm your settings to enable translation."
+msgstr "Elija el servicio de traducción, los idiomas y el atajo de Traducción rápida. Confirme los ajustes para activar la traducción."
+
+#: prefs.js:424
+msgid "Confirm settings"
+msgstr "Confirmar ajustes"
+
+#: prefs.js:429
+msgid "Finish setup"
+msgstr "Finalizar configuración"
+
+#: prefs.js:430
+msgid "Quick Translate copies the selection through the clipboard and sends it to your chosen translation service. Clear the shortcut to keep Quick Translate off."
+msgstr "Traducción rápida copia la selección mediante el portapapeles y la envía al servicio elegido. Borre el atajo para dejar desactivada la Traducción rápida."
+
+#: prefs.js:438
+msgid "Enter a DeepL API key to continue."
+msgstr "Introduzca una clave API de DeepL para continuar."

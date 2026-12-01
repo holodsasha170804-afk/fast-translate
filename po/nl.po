@@ -251,10 +251,6 @@ msgstr "Google heeft geen sleutel nodig. DeepL vereist een API-sleutel."
 msgid "Interface language"
 msgstr "Interfacetaal"
 
-#: prefs.js:104
-msgid "The panel updates immediately. Reopen preferences to apply here."
-msgstr "Het paneel wordt direct bijgewerkt. Open de voorkeuren opnieuw om de taal hier toe te passen."
-
 #: prefs.js:106
 msgid "System default"
 msgstr "Systeemtaal"
@@ -962,3 +958,27 @@ msgid ""
 "in the output box"
 msgstr ""
 "De invoertekst automatisch vertalen en het resultaat in het uitvoerveld tonen"
+
+#: extension.js:1906 prefs.js:97 prefs.js:103
+msgid "First-time setup"
+msgstr "Eerste installatie"
+
+#: prefs.js:104
+msgid "Choose your translation service, languages and Quick Translate shortcut. Confirm your settings to enable translation."
+msgstr "Kies de vertaaldienst, de talen en de sneltoets voor Snel vertalen. Bevestig de instellingen om vertalen in te schakelen."
+
+#: prefs.js:424
+msgid "Confirm settings"
+msgstr "Instellingen bevestigen"
+
+#: prefs.js:429
+msgid "Finish setup"
+msgstr "Installatie voltooien"
+
+#: prefs.js:430
+msgid "Quick Translate copies the selection through the clipboard and sends it to your chosen translation service. Clear the shortcut to keep Quick Translate off."
+msgstr "Snel vertalen kopieert de selectie via het klembord en stuurt deze naar de gekozen vertaaldienst. Wis de sneltoets om Snel vertalen uitgeschakeld te laten."
+
+#: prefs.js:438
+msgid "Enter a DeepL API key to continue."
+msgstr "Voer een DeepL-API-sleutel in om door te gaan."

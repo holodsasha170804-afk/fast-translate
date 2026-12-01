@@ -1,6 +1,7 @@
 global.testRunnerResult = null;
 global.testRunnerPromise = (async () => {
     let restoreSettings = () => {};
+    let restoreSetup = () => {};
     try {
         const Main = await import("resource:///org/gnome/shell/ui/main.js");
         const ext = Main.extensionManager.lookup("fast-translate@holodsasha170804-afk.github.io");
@@ -14,10 +15,28 @@ global.testRunnerPromise = (async () => {
         const SoupModule = (await import("gi://Soup?version=3.0")).default;
         const ClutterModule = (await import("gi://Clutter")).default;
         const StModule = (await import("gi://St")).default;
+        const setupSettings = ext.stateObj.getSettings();
+        const shortcutKey = 'keybinding-translate-clipboard';
+        const previousShortcut = setupSettings.get_user_value(shortcutKey);
+        restoreSetup = () => {
+            setupSettings.reset('setup-complete');
+            if (previousShortcut) setupSettings.set_value(shortcutKey, previousShortcut);
+            else setupSettings.reset(shortcutKey);
+            setupSettings.apply();
+        };
+        if (ext.stateObj._indicator.inputEntry || setupSettings.get_strv(shortcutKey).length !== 0)
+            throw new Error('Translation or its shortcut is active before setup');
+        setupSettings.delay();
+        setupSettings.set_strv(shortcutKey, ['<Control><Alt>e']);
+        setupSettings.set_boolean('setup-complete', true);
+        setupSettings.apply();
+        await new Promise(resolve => GLibModule.timeout_add(GLibModule.PRIORITY_DEFAULT, 100, () => {
+            resolve();
+            return GLibModule.SOURCE_REMOVE;
+        }));
         const indicator = ext.stateObj ? ext.stateObj._indicator : null;
-        if (!indicator) {
-            return { success: false, error: "Indicator not found" };
-        }
+        if (!indicator?.inputEntry || !indicator._shortcutBound)
+            throw new Error('Confirmed setup did not activate translation and its shortcut');
         const expectedTranslate = GLibModule.getenv("FAST_TRANSLATE_EXPECTED_TRANSLATE");
         if (expectedTranslate && _("Translate") !== expectedTranslate) {
             return { success: false, error: "Nested shell did not load the requested gettext catalog: " + _("Translate") + ", LANGUAGE=" + GLibModule.getenv("LANGUAGE") + ", locale=" + Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null) };
@@ -78,7 +97,7 @@ global.testRunnerPromise = (async () => {
         // before the success return and in the catch below; individual
         // tests additionally use try/finally.
         let TOUCHED_KEYS = null;
-        try { TOUCHED_KEYS = indicator._settings.settings_schema.list_keys(); } catch (e) { TOUCHED_KEYS = null; }
+        try { TOUCHED_KEYS = indicator._settings.settings_schema.list_keys().filter(key => key !== 'setup-complete'); } catch (e) { TOUCHED_KEYS = null; }
         if (!TOUCHED_KEYS || TOUCHED_KEYS.length === 0) {
             TOUCHED_KEYS = ['translation-service', 'source-lang', 'target-lang',
                 'url', 'apikey', 'floating-auto-copy', 'floating-background-mode',
@@ -143,6 +162,7 @@ global.testRunnerPromise = (async () => {
         // not live values). Safe-default contract EGO reviewers check first.
         const _def = (k) => indicator._settings.get_default_value(k).deep_unpack();
         const _safeDefaults = [
+            ['setup-complete', false],
             ['auto-paste', false],
             ['auto-copy', false],
             ['auto-translate', false],
@@ -165,7 +185,7 @@ global.testRunnerPromise = (async () => {
             return { success: false, error: 'Unsafe ship-state default: url=' + JSON.stringify(_def('url')) + ', must use https://' };
         }
         const _kbDef = _def('keybinding-translate-clipboard');
-        if (!Array.isArray(_kbDef) || _kbDef.length !== 1 || _kbDef[0] !== '<Control><Alt>e') {
+        if (!Array.isArray(_kbDef) || _kbDef.length !== 0) {
             _restoreSettingsSnapshot();
             return { success: false, error: 'Unexpected default shortcut: ' + JSON.stringify(_kbDef) };
         }
@@ -1359,6 +1379,7 @@ global.testRunnerPromise = (async () => {
         return { success: false, error: e.message || String(e) };
     } finally {
         restoreSettings();
+        restoreSetup();
     }
 })();
 

@@ -25,14 +25,13 @@
 import Gtk from "gi://Gtk?version=4.0";
 import Adw from "gi://Adw";
 import Gio from "gi://Gio";
+import GLib from "gi://GLib";
+import Gettext from "gettext";
 import Gdk from "gi://Gdk?version=4.0";
-import { ExtensionPreferences, gettext as systemGettext } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
+import { ExtensionPreferences } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
 import {InterfaceTranslations, INTERFACE_LANGUAGES} from './interface-language.js';
 import {localizeLanguageDescription} from './translation-helper.js';
 import {languageOptions} from './language-data.js';
-
-const interfaceText = new InterfaceTranslations(systemGettext);
-const _ = text => interfaceText.gettext(text);
 
 // US QWERTY base-level characters by evdev keycode, used when the keymap
 // exposes no Latin group for the pressed key (e.g. only "ru" is loaded).
@@ -82,43 +81,110 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         window.set_title(this.metadata.name ?? 'Fast Translate');
         const settings = this.getSettings();
-        interfaceText.setLanguage(settings.get_string('interface-language'), locale =>
-            Gio.File.new_for_path(`${this.path}/locale/${locale}/LC_MESSAGES/${this.metadata['gettext-domain']}.mo`).load_contents(null)[1]);
+        const firstSetup = !settings.get_boolean('setup-complete');
+        if (firstSetup) {
+            // Stage edits until confirmation, including the suggested shortcut.
+            settings.delay();
+            if (settings.get_user_value('keybinding-translate-clipboard') === null)
+                settings.set_strv('keybinding-translate-clipboard', ['<Control><Alt>e']);
+        }
 
+        const supportStyles = new Gtk.CssProvider();
+        supportStyles.load_from_path(`${this.path}/prefs.css`);
+        const display = window.get_display();
+        Gtk.StyleContext.add_provider_for_display(display, supportStyles, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+
+        const domain = this.metadata['gettext-domain'];
+        const interfaceText = new InterfaceTranslations(Gettext.domain(domain).gettext);
+        const loadLanguage = () => interfaceText.setLanguage(settings.get_string('interface-language'), locale =>
+            Gio.File.new_for_path(`${this.path}/locale/${locale}/LC_MESSAGES/${domain}.mo`).load_contents(null)[1]);
+        loadLanguage();
+        const view = this._buildPages(window, settings, firstSetup, text => interfaceText.gettext(text));
+
+        let refreshId = 0;
+        const languageChangedId = settings.connect('changed::interface-language', () => {
+            if (refreshId) return;
+            // Let GTK finish handling the choice before updating the labels and models.
+            refreshId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                refreshId = 0;
+                loadLanguage();
+                view.retranslate();
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+        window.connect('unrealize', () => {
+            if (refreshId) GLib.Source.remove(refreshId);
+            settings.disconnect(languageChangedId);
+            view.disconnect();
+            Gtk.StyleContext.remove_provider_for_display(display, supportStyles);
+        });
+    }
+
+    _buildPages(window, settings, firstSetup, translate) {
+        const translations = [];
+        const _ = message => () => translate(message);
+        const localize = update => {
+            update();
+            translations.push(update);
+        };
+        // Resolve translated properties at creation and update them on the same widgets.
+        const create = (Type, properties) => {
+            const initial = {...properties};
+            const localized = Object.entries(properties).filter(([, value]) => typeof value === 'function');
+            for (const [key, getText] of localized) initial[key] = getText();
+            const widget = new Type(initial);
+            for (const [key, getText] of localized)
+                translations.push(() => { widget[key] = getText(); });
+            return widget;
+        };
+        const settingsHandlers = [];
+        const watch = (key, callback) => {
+            settingsHandlers.push(settings.connect(`changed::${key}`, callback));
+        };
         // ----------------- PREFERENCES PAGE -----------------
-        const preferencesPage = new Adw.PreferencesPage({
-            title: _('Preferences'),
+        const preferencesPage = create(Adw.PreferencesPage, {
+            title: firstSetup ? _('First-time setup') : _('Preferences'),
             icon_name: 'preferences-other-symbolic',
         });
         window.add(preferencesPage);
+        if (firstSetup) {
+            preferencesPage.add(create(Adw.PreferencesGroup, {
+                title: _('First-time setup'),
+                description: _('Choose your translation service, languages and Quick Translate shortcut. Confirm your settings to enable translation.'),
+            }));
+        }
 
         // Group 1: General
-        const langGroup = new Adw.PreferencesGroup({
+        const langGroup = create(Adw.PreferencesGroup, {
             title: _('General'),
             description: _('Google needs no key. DeepL needs an API key.'),
         });
         preferencesPage.add(langGroup);
 
-        const interfaceLanguageRow = new Adw.ComboRow({
+        const interfaceLanguageRow = create(Adw.ComboRow, {
             title: _('Interface language'),
-            subtitle: _('The panel updates immediately. Reopen preferences to apply here.'),
-            subtitle_lines: 0,
-            model: Gtk.StringList.new(INTERFACE_LANGUAGES.map(option => option.name ?? _('System default'))),
+            model: Gtk.StringList.new(INTERFACE_LANGUAGES.map(option => option.name ?? _('System default')())),
         });
         interfaceLanguageRow.selected = Math.max(0, INTERFACE_LANGUAGES.findIndex(option => option.id === settings.get_string('interface-language')));
+        let updatingInterfaceLanguages = false;
         interfaceLanguageRow.connect('notify::selected', () => {
+            if (updatingInterfaceLanguages) return;
             const option = INTERFACE_LANGUAGES[interfaceLanguageRow.selected];
             if (option) settings.set_string('interface-language', option.id);
         });
-        settings.connect('changed::interface-language', () => {
-            interfaceLanguageRow.selected = Math.max(0, INTERFACE_LANGUAGES.findIndex(option => option.id === settings.get_string('interface-language')));
+        translations.push(() => {
+            updatingInterfaceLanguages = true;
+            const selected = Math.max(0, INTERFACE_LANGUAGES.findIndex(option => option.id === settings.get_string('interface-language')));
+            interfaceLanguageRow.model.splice(0, 1, [_('System default')()]);
+            interfaceLanguageRow.selected = selected;
+            updatingInterfaceLanguages = false;
         });
         langGroup.add(interfaceLanguageRow);
 
         // Translation Service Combo
         const serviceKey = settings.settings_schema.get_key('translation-service');
         const serviceEnums = serviceKey.get_range().deep_unpack()[1].deep_unpack();
-        const serviceRow = new Adw.ComboRow({
+        const serviceRow = create(Adw.ComboRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Translation Service'),
@@ -129,7 +195,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             settings.set_enum('translation-service', serviceRow.selected);
             updateServiceVisibility();
         });
-        settings.connect('changed::translation-service', () => {
+        watch('translation-service', () => {
             serviceRow.selected = settings.get_enum('translation-service');
             updateServiceVisibility();
         });
@@ -138,7 +204,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         // Source Language Combo
         const sourceKey = settings.settings_schema.get_key('source-lang');
         const sourceEnums = sourceKey.get_range().deep_unpack()[1].deep_unpack();
-        const sourceLangRow = new Adw.ComboRow({
+        const sourceLangRow = create(Adw.ComboRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Source Language'),
@@ -152,7 +218,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             if (!rebuildingLanguages && sourceChoices[sourceLangRow.selected])
                 settings.set_enum('source-lang', sourceChoices[sourceLangRow.selected].index);
         });
-        settings.connect('changed::source-lang', () => {
+        watch('source-lang', () => {
             if (!rebuildingLanguages) sourceLangRow.selected = sourceChoices.findIndex(option => option.index === settings.get_enum('source-lang'));
         });
         langGroup.add(sourceLangRow);
@@ -160,7 +226,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         // Target Language Combo
         const targetKey = settings.settings_schema.get_key('target-lang');
         const targetEnums = targetKey.get_range().deep_unpack()[1].deep_unpack();
-        const targetLangRow = new Adw.ComboRow({
+        const targetLangRow = create(Adw.ComboRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Target Language'),
@@ -171,7 +237,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             if (!rebuildingLanguages && targetChoices[targetLangRow.selected])
                 settings.set_enum('target-lang', targetChoices[targetLangRow.selected].index);
         });
-        settings.connect('changed::target-lang', () => {
+        watch('target-lang', () => {
             if (!rebuildingLanguages) targetLangRow.selected = targetChoices.findIndex(option => option.index === settings.get_enum('target-lang'));
         });
         langGroup.add(targetLangRow);
@@ -192,25 +258,25 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
                         selected = choices.findIndex(option => option.code === fallback);
                         settings.set_enum(key, choices[selected].index);
                     }
-                    row.model = Gtk.StringList.new(choices.map(option => localizeLanguageDescription(option.nick, _)));
+                    row.model = Gtk.StringList.new(choices.map(option => localizeLanguageDescription(option.nick, translate)));
                     row.selected = selected;
                 }
             } finally {
                 rebuildingLanguages = false;
             }
         }
-        settings.connect('changed::translation-service', rebuildLanguages);
-        rebuildLanguages();
+        watch('translation-service', rebuildLanguages);
+        localize(rebuildLanguages);
 
         // Group 2: DeepL (API key + advanced options, DeepL only)
-        const apiGroup = new Adw.PreferencesGroup({
+        const apiGroup = create(Adw.PreferencesGroup, {
             title: _('DeepL'),
             description: _('API key and advanced options. Only used when DeepL is selected.'),
         });
         preferencesPage.add(apiGroup);
 
         // API Key Entry (masked: this is a credential)
-        const apikeyRow = new Adw.PasswordEntryRow({
+        const apikeyRow = create(Adw.PasswordEntryRow, {
             title: _('API Key'),
             use_markup: false,
         });
@@ -218,7 +284,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         apiGroup.add(apikeyRow);
 
         // Advanced expander: endpoint + niche DeepL flags most users never touch
-        const advancedExpander = new Adw.ExpanderRow({
+        const advancedExpander = create(Adw.ExpanderRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Advanced'),
@@ -227,7 +293,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         apiGroup.add(advancedExpander);
 
         // URL Entry
-        const urlRow = new Adw.EntryRow({
+        const urlRow = create(Adw.EntryRow, {
             title: _('API URL'),
         });
         settings.bind('url', urlRow, 'text', Gio.SettingsBindFlags.DEFAULT);
@@ -237,23 +303,32 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         const formalityKey = settings.settings_schema.get_key('formality');
         const formalityEnums = formalityKey.get_range().deep_unpack()[1].deep_unpack();
         const formalityLabels = {default: _('Default'), more: _('More formal'), less: _('Less formal')};
-        const formalityRow = new Adw.ComboRow({
+        const formalityRow = create(Adw.ComboRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Formality'),
             subtitle: _('Prefer formal or informal wording'),
-            model: Gtk.StringList.new(formalityEnums.map(value => formalityLabels[value] ?? value)),
+            model: Gtk.StringList.new(formalityEnums.map(value => formalityLabels[value]?.() ?? value)),
         });
         formalityRow.selected = settings.get_enum('formality');
+        let updatingFormality = false;
         formalityRow.connect('notify::selected', () => {
+            if (updatingFormality) return;
             settings.set_enum('formality', formalityRow.selected);
         });
-        settings.connect('changed::formality', () => {
+        watch('formality', () => {
             formalityRow.selected = settings.get_enum('formality');
+        });
+        translations.push(() => {
+            updatingFormality = true;
+            const selected = settings.get_enum('formality');
+            formalityRow.model.splice(0, formalityEnums.length, formalityEnums.map(value => formalityLabels[value]?.() ?? value));
+            formalityRow.selected = selected;
+            updatingFormality = false;
         });
         advancedExpander.add_row(formalityRow);
 
-        const splitRow = new Adw.SwitchRow({
+        const splitRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Split Sentences'),
@@ -262,7 +337,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         settings.bind('split-sentences', splitRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         advancedExpander.add_row(splitRow);
 
-        const preserveRow = new Adw.SwitchRow({
+        const preserveRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Preserve Formatting'),
@@ -272,13 +347,13 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         advancedExpander.add_row(preserveRow);
 
         // Group 3: Panel Popup
-        const autoGroup = new Adw.PreferencesGroup({
+        const autoGroup = create(Adw.PreferencesGroup, {
             title: _('Panel Popup'),
             description: _('What happens when the top-bar popup opens.'),
         });
         preferencesPage.add(autoGroup);
 
-        const autoPasteRow = new Adw.SwitchRow({
+        const autoPasteRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Auto Paste'),
@@ -287,16 +362,15 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         settings.bind('auto-paste', autoPasteRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         autoGroup.add(autoPasteRow);
 
-        const autoTranslateRow = new Adw.SwitchRow({
+        const autoTranslateRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Auto Translate'),
-            subtitle: _('Translate while typing'),
         });
         settings.bind('auto-translate', autoTranslateRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         autoGroup.add(autoTranslateRow);
 
-        const autoCopyRow = new Adw.SwitchRow({
+        const autoCopyRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Auto Copy Result'),
@@ -306,35 +380,31 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         autoGroup.add(autoCopyRow);
 
         // Group 4: Quick Translate
-        const quickTranslateGroup = new Adw.PreferencesGroup({
+        const quickTranslateGroup = create(Adw.PreferencesGroup, {
             title: _('Quick Translate'),
-            description: _('Select text in any application, then use the shortcut to copy and translate it.'),
+            description: firstSetup
+                ? _('Quick Translate copies the selection through the clipboard and sends it to your chosen translation service. Clear the shortcut to keep Quick Translate off.')
+                : _('Select text in any application, then use the shortcut to copy and translate it.'),
         });
         preferencesPage.add(quickTranslateGroup);
 
-        const shortcutRow = new Adw.ActionRow({
+        const shortcutRow = create(Adw.ActionRow, {
             title: _('Quick Translate Shortcut'),
-            subtitle: _('Click this row, then press keys to set the shortcut. Press Esc to clear it.'),
+            subtitle_lines: 0,
             activatable: true,
             focusable: true,
         });
-        const shortcutLabel = new Gtk.Label({
+        const shortcutLabel = create(Gtk.ShortcutLabel, {
             valign: Gtk.Align.CENTER,
-            css_classes: ['dim-label'],
+            disabled_text: _('None'),
         });
         shortcutRow.add_suffix(shortcutLabel);
 
         const updateShortcutLabel = () => {
-            const shortcut = settings.get_strv('keybinding-translate-clipboard')[0] || '';
-            if (shortcut) {
-                const [, keyval, mods] = Gtk.accelerator_parse(shortcut);
-                shortcutLabel.label = Gtk.accelerator_get_label(keyval, mods);
-            } else {
-                shortcutLabel.label = _('None');
-            }
+            shortcutLabel.accelerator = settings.get_strv('keybinding-translate-clipboard')[0] || '';
         };
         updateShortcutLabel();
-        settings.connect('changed::keybinding-translate-clipboard', updateShortcutLabel);
+        watch('keybinding-translate-clipboard', updateShortcutLabel);
 
         shortcutRow.connect('activated', () => {
             shortcutRow.grab_focus();
@@ -344,12 +414,11 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         shortcutRow.add_controller(shortcutFocus);
         const shortcutHintDefault = _('Click this row, then press keys to set the shortcut. Press Esc to clear it.');
         const shortcutHintCapturing = _('Press keys now, Esc to clear…');
-        shortcutFocus.connect('enter', () => {
-            shortcutRow.subtitle = shortcutHintCapturing;
-        });
-        shortcutFocus.connect('leave', () => {
-            shortcutRow.subtitle = shortcutHintDefault;
-        });
+        const updateShortcutHint = () => {
+            shortcutRow.subtitle = (shortcutFocus.contains_focus ? shortcutHintCapturing : shortcutHintDefault)();
+        };
+        shortcutFocus.connect('notify::contains-focus', updateShortcutHint);
+        localize(updateShortcutHint);
 
         const controller = new Gtk.EventControllerKey();
         shortcutRow.add_controller(controller);
@@ -407,7 +476,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         });
         quickTranslateGroup.add(shortcutRow);
 
-        const floatingAutoCopyRow = new Adw.SwitchRow({
+        const floatingAutoCopyRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Auto Copy Popup Result'),
@@ -416,7 +485,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         settings.bind('floating-auto-copy', floatingAutoCopyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         quickTranslateGroup.add(floatingAutoCopyRow);
 
-        const backgroundModeRow = new Adw.SwitchRow({
+        const backgroundModeRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Run in Background'),
@@ -425,7 +494,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         settings.bind('floating-background-mode', backgroundModeRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         quickTranslateGroup.add(backgroundModeRow);
 
-        const backgroundToastRow = new Adw.SwitchRow({
+        const backgroundToastRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Background Notification'),
@@ -441,12 +510,12 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         syncBackgroundSensitive();
 
         // Group 5: System
-        const systemGroup = new Adw.PreferencesGroup({
+        const systemGroup = create(Adw.PreferencesGroup, {
             title: _('System'),
         });
         preferencesPage.add(systemGroup);
 
-        const notificationsRow = new Adw.SwitchRow({
+        const notificationsRow = create(Adw.SwitchRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Panel Notification'),
@@ -456,8 +525,34 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         systemGroup.add(notificationsRow);
 
 
+        if (firstSetup) {
+            const finishGroup = create(Adw.PreferencesGroup, {title: _('Finish setup')});
+            const confirmButton = create(Gtk.Button, {
+                label: _('Confirm settings'),
+                halign: Gtk.Align.END,
+                margin_top: 12,
+                css_classes: ['suggested-action'],
+            });
+            finishGroup.add(confirmButton);
+            preferencesPage.add(finishGroup);
+
+            const updateConfirmation = () => {
+                confirmButton.sensitive = settings.get_enum('translation-service') !== 0 ||
+                    apikeyRow.text.trim().length > 0;
+                confirmButton.tooltip_text = confirmButton.sensitive ? null : _('Enter a DeepL API key to continue.')();
+            };
+            apikeyRow.connect('notify::text', updateConfirmation);
+            watch('translation-service', updateConfirmation);
+            localize(updateConfirmation);
+            confirmButton.connect('clicked', () => {
+                if (!confirmButton.sensitive || !settings.set_boolean('setup-complete', true)) return;
+                settings.apply();
+                window.close();
+            });
+        }
+
         // ----------------- ABOUT PAGE -----------------
-        const aboutPage = new Adw.PreferencesPage({
+        const aboutPage = create(Adw.PreferencesPage, {
             title: _('About'),
             icon_name: 'help-about-symbolic',
         });
@@ -483,7 +578,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             content_fit: Gtk.ContentFit.CONTAIN,
         }));
         intro.append(new Gtk.Label({label: 'Fast Translate', css_classes: ['title-1']}));
-        intro.append(new Gtk.Label({
+        intro.append(create(Gtk.Label, {
             label: description,
             wrap: true,
             justify: Gtk.Justification.CENTER,
@@ -493,12 +588,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         introGroup.add(intro);
         aboutPage.add(introGroup);
 
-        const supportGroup = new Adw.PreferencesGroup({title: _('Support development')});
-        const supportStyles = new Gtk.CssProvider();
-        supportStyles.load_from_path(`${this.path}/prefs.css`);
-        const display = window.get_display();
-        Gtk.StyleContext.add_provider_for_display(display, supportStyles, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
-        window.connect('unrealize', () => Gtk.StyleContext.remove_provider_for_display(display, supportStyles));
+        const supportGroup = create(Adw.PreferencesGroup, {title: _('Support development')});
         const supportIcon = filename => new Gtk.Image({
             gicon: new Gio.FileIcon({file: Gio.File.new_for_path(`${this.path}/icons/${filename}`)}),
             pixel_size: 20,
@@ -511,13 +601,13 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             margin_start: 20,
             margin_end: 20,
         });
-        support.append(new Gtk.Label({
+        support.append(create(Gtk.Label, {
             label: _('Enjoy Fast Translate?'),
             wrap: true,
             justify: Gtk.Justification.CENTER,
             css_classes: ['support-title'],
         }));
-        support.append(new Gtk.Label({
+        support.append(create(Gtk.Label, {
             label: _('Support independent development and help make Fast Translate even better.'),
             wrap: true,
             justify: Gtk.Justification.CENTER,
@@ -525,23 +615,23 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         }));
         const supportActions = new Gtk.Box({spacing: 8, halign: Gtk.Align.CENTER});
         const coffeeButton = new Gtk.LinkButton({
-            label: _('Buy me a coffee'),
             uri: coffeeUrl,
             valign: Gtk.Align.CENTER,
             css_classes: ['fast-translate-coffee'],
         });
         const coffeeContent = new Gtk.Box({spacing: 8, halign: Gtk.Align.CENTER});
         coffeeContent.append(supportIcon('support-coffee-symbolic.svg'));
-        coffeeContent.append(new Gtk.Label({label: _('Buy me a coffee')}));
+        coffeeContent.append(create(Gtk.Label, {label: _('Buy me a coffee')}));
         coffeeButton.set_child(coffeeContent);
+        localize(() => coffeeButton.update_property([Gtk.AccessibleProperty.LABEL], [_('Buy me a coffee')()]));
         supportActions.append(coffeeButton);
-        const qrButton = new Gtk.Button({
+        const qrButton = create(Gtk.Button, {
             child: supportIcon('support-qr-symbolic.svg'),
             tooltip_text: _('Show QR Code'),
             valign: Gtk.Align.CENTER,
             css_classes: ['fast-translate-support-qr'],
         });
-        qrButton.update_property([Gtk.AccessibleProperty.LABEL], [_('Show QR Code')]);
+        localize(() => qrButton.update_property([Gtk.AccessibleProperty.LABEL], [_('Show QR Code')()]));
         supportActions.append(qrButton);
         support.append(supportActions);
         const supportCard = new Gtk.Box({
@@ -554,17 +644,13 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
 
         // Use Adw.Window rather than Adw.Dialog for GNOME 45 compatibility.
         let qrWindow = null;
-        window.connect('unrealize', () => {
-            qrWindow?.destroy();
-            qrWindow = null;
-        });
         qrButton.connect('clicked', () => {
             if (qrWindow) {
                 qrWindow.present();
                 return;
             }
             qrWindow = new Adw.Window({
-                title: _('Support Alex'),
+                title: _('Support Alex')(),
                 transient_for: window,
                 modal: true,
                 destroy_with_parent: true,
@@ -583,7 +669,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             });
             qrBox.append(new Gtk.Picture({
                 file: Gio.File.new_for_path(qrPath),
-                alternative_text: _('Buy Me a Coffee QR code for Alex'),
+                alternative_text: _('Buy Me a Coffee QR code for Alex')(),
                 width_request: 280,
                 height_request: 280,
                 can_shrink: true,
@@ -591,7 +677,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
                 content_fit: Gtk.ContentFit.CONTAIN,
             }));
             qrBox.append(new Gtk.Label({
-                label: _('Scan with your phone to support development.'),
+                label: _('Scan with your phone to support development.')(),
                 wrap: true,
                 justify: Gtk.Justification.CENTER,
             }));
@@ -606,8 +692,8 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         });
 
         function addLink(group, title, subtitle, uri) {
-            const row = new Adw.ActionRow({title, subtitle, subtitle_lines: 0});
-            const button = new Gtk.LinkButton({
+            const row = create(Adw.ActionRow, {title, subtitle, subtitle_lines: 0});
+            const button = create(Gtk.LinkButton, {
                 uri,
                 icon_name: 'external-link-symbolic',
                 tooltip_text: title,
@@ -618,18 +704,18 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             group.add(row);
         }
 
-        const projectGroup = new Adw.PreferencesGroup({title: _('Project')});
+        const projectGroup = create(Adw.PreferencesGroup, {title: _('Project')});
         addLink(projectGroup, _('Maintainer'), 'Alex', 'https://github.com/holodsasha170804-afk');
         addLink(projectGroup, _('Source Code'), 'GitHub · holodsasha170804-afk/fast-translate', projectUrl);
         addLink(projectGroup, _('User Guide'), _('Setup, shortcuts and translation services'), `${projectUrl}#readme`);
         addLink(projectGroup, _('Report an Issue'), _('Share a bug report or suggest an improvement'), `${projectUrl}/issues`);
-        const privacyRow = new Adw.ExpanderRow({
+        const privacyRow = create(Adw.ExpanderRow, {
             title_lines: 0,
             subtitle_lines: 0,
             title: _('Privacy'),
             subtitle: _('Clipboard access and online services'),
         });
-        privacyRow.add_row(new Gtk.Label({
+        privacyRow.add_row(create(Gtk.Label, {
             label: _('Quick Translate copies the selected text with a simulated Ctrl+C. Pasting and Auto Paste read the clipboard; Copy, Auto Copy and background mode write results to it. Translation sends text to Google Translate or DeepL. Read aloud sends up to 500 characters to Google, even when using DeepL, and requires gst-play-1.0 with MP3 support.'),
             wrap: true,
             xalign: 0,
@@ -641,7 +727,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         projectGroup.add(privacyRow);
         aboutPage.add(projectGroup);
 
-        const creditsGroup = new Adw.PreferencesGroup({title: _('Credits')});
+        const creditsGroup = create(Adw.PreferencesGroup, {title: _('Credits')});
         addLink(creditsGroup, _('Original Author'), 'Lorenzo Carbonell / atareao', 'https://github.com/atareao/translate-assistant');
         addLink(creditsGroup, _('Previous Maintainer'), 'tazztone', 'https://github.com/tazztone/fast-translate');
         addLink(creditsGroup, _('License'), _('MIT · Free and open source'), `${projectUrl}/blob/HEAD/LICENSE`);
@@ -653,11 +739,21 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             apiGroup.visible = isDeepL;
 
             if (isDeepL) {
-                autoTranslateRow.subtitle = _('Translate while typing');
+                autoTranslateRow.subtitle = _('Translate while typing')();
             } else {
-                autoTranslateRow.subtitle = _('Translate while typing. May be rate-limited.');
+                autoTranslateRow.subtitle = _('Translate while typing. May be rate-limited.')();
             }
         }
-        updateServiceVisibility();
+        localize(updateServiceVisibility);
+        return {
+            retranslate() {
+                translations.forEach(update => update());
+            },
+            disconnect() {
+                settingsHandlers.forEach(id => settings.disconnect(id));
+                qrWindow?.destroy();
+                qrWindow = null;
+            },
+        };
     }
 }

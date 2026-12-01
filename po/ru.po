@@ -247,10 +247,6 @@ msgstr "Для Google ключ не нужен. Для DeepL нужен API-кл
 msgid "Interface language"
 msgstr "Язык интерфейса"
 
-#: prefs.js:104
-msgid "The panel updates immediately. Reopen preferences to apply here."
-msgstr "Панель обновится сразу. Откройте настройки заново, чтобы применить язык здесь."
-
 #: prefs.js:106
 msgid "System default"
 msgstr "Как в системе"
@@ -954,3 +950,27 @@ msgid ""
 "in the output box"
 msgstr ""
 "Автоматически переводить введённый текст и показывать результат в поле вывода"
+
+#: extension.js:1906 prefs.js:97 prefs.js:103
+msgid "First-time setup"
+msgstr "Первоначальная настройка"
+
+#: prefs.js:104
+msgid "Choose your translation service, languages and Quick Translate shortcut. Confirm your settings to enable translation."
+msgstr "Выберите сервис перевода, языки и комбинацию для быстрого перевода. Подтвердите настройки, чтобы включить перевод."
+
+#: prefs.js:424
+msgid "Confirm settings"
+msgstr "Подтвердить настройки"
+
+#: prefs.js:429
+msgid "Finish setup"
+msgstr "Завершить настройку"
+
+#: prefs.js:430
+msgid "Quick Translate copies the selection through the clipboard and sends it to your chosen translation service. Clear the shortcut to keep Quick Translate off."
+msgstr "Быстрый перевод копирует выделенный текст через буфер обмена и отправляет его в выбранный сервис. Чтобы оставить быстрый перевод выключенным, очистите комбинацию."
+
+#: prefs.js:438
+msgid "Enter a DeepL API key to continue."
+msgstr "Введите ключ API DeepL, чтобы продолжить."

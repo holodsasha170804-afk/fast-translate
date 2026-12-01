@@ -244,10 +244,6 @@ msgstr "Google 无需密钥。DeepL 需要 API 密钥。"
 msgid "Interface language"
 msgstr "界面语言"
 
-#: prefs.js:104
-msgid "The panel updates immediately. Reopen preferences to apply here."
-msgstr "面板会立即更新。请重新打开首选项以在此处应用语言。"
-
 #: prefs.js:106
 msgid "System default"
 msgstr "跟随系统"
@@ -937,3 +933,27 @@ msgid ""
 "Translate automatically the content of the input box and the set the result "
 "in the output box"
 msgstr "自动翻译输入框中的内容，并在输出框中显示结果"
+
+#: extension.js:1906 prefs.js:97 prefs.js:103
+msgid "First-time setup"
+msgstr "首次设置"
+
+#: prefs.js:104
+msgid "Choose your translation service, languages and Quick Translate shortcut. Confirm your settings to enable translation."
+msgstr "选择翻译服务、语言和快速翻译快捷键。确认设置后即可启用翻译。"
+
+#: prefs.js:424
+msgid "Confirm settings"
+msgstr "确认设置"
+
+#: prefs.js:429
+msgid "Finish setup"
+msgstr "完成设置"
+
+#: prefs.js:430
+msgid "Quick Translate copies the selection through the clipboard and sends it to your chosen translation service. Clear the shortcut to keep Quick Translate off."
+msgstr "快速翻译会通过剪贴板复制选中的文本，并将其发送到您选择的翻译服务。清除快捷键可让快速翻译保持关闭。"
+
+#: prefs.js:438
+msgid "Enter a DeepL API key to continue."
+msgstr "请输入 DeepL API 密钥以继续。"

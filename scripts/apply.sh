@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# apply.sh: Installs the already-built package from outside the repository,
-# then reloads the extension in the current GNOME session.
+# apply.sh: Installs the already-built package and reloads it if GNOME
+# has already registered the extension in the current session.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,6 +27,17 @@ cp "$ZIP_PATH" "$INSTALL_TMP/$ZIP_NAME"
 
 echo "📥 Installing Fast Translate locally..."
 (cd "$INSTALL_TMP" && gnome-extensions install --force "$ZIP_NAME")
+
+if ! REGISTERED_EXTENSIONS="$(gnome-extensions list)"; then
+    echo "Fast Translate was installed, but querying the GNOME session failed." >&2
+    exit 1
+fi
+
+if ! grep -Fxq -- "$EXTENSION_UUID" <<< "$REGISTERED_EXTENSIONS"; then
+    echo "✅ Fast Translate was installed. GNOME Shell will discover it at the next login."
+    echo "Sign out of GNOME and sign back in, then run: bash scripts/reload.sh"
+    exit 0
+fi
 
 echo "🔄 Reloading the extension..."
 bash "$REPO_ROOT/scripts/reload.sh"
