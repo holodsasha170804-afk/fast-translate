@@ -8,19 +8,19 @@ import System from 'system';
 import Gettext from 'gettext';
 
 // Optional real gettext mode is exercised against catalogs extracted from the ZIP.
-const localeDir = GLib.getenv('FAST_TRANSLATE_TEST_LOCALEDIR');
+const localeDir = GLib.getenv('TRANSLATE_ANYWHERE_TEST_LOCALEDIR');
 const metadata = JSON.parse(new TextDecoder().decode(Gio.File.new_for_path('metadata.json').load_contents(null)[1]));
 let translate = text => text;
 if (localeDir) {
     Gettext.setlocale(Gettext.LocaleCategory.ALL, '');
     Gettext.bindtextdomain(metadata['gettext-domain'], localeDir);
     translate = Gettext.domain(metadata['gettext-domain']).gettext;
-    if (translate('Translate') !== GLib.getenv('FAST_TRANSLATE_EXPECTED_TRANSLATE')) {
+    if (translate('Translate') !== GLib.getenv('TRANSLATE_ANYWHERE_EXPECTED_TRANSLATE')) {
         throw new Error('GJS did not load the requested locale from the packaged catalog');
     }
 }
 
-const schemaDir = GLib.dir_make_tmp('fast-translate-prefs-XXXXXX');
+const schemaDir = GLib.dir_make_tmp('translate-anywhere-prefs-XXXXXX');
 GLib.setenv('GSETTINGS_BACKEND', 'memory', true);
 try {
     const compiler = Gio.Subprocess.new(
@@ -39,7 +39,7 @@ try {
     code = code.replace("from './language-data.js'", "from '../language-data.js'");
     code = code.replace("from './interface-language.js'", "from '../interface-language.js'");
     if (localeDir)
-        code = code.replace('${this.path}/locale/${locale}', '${GLib.getenv("FAST_TRANSLATE_TEST_LOCALEDIR")}/${locale}');
+        code = code.replace('${this.path}/locale/${locale}', '${GLib.getenv("TRANSLATE_ANYWHERE_TEST_LOCALEDIR")}/${locale}');
 
     // 2. Rewrite imports to use a mock base class that runs standalone
     code = code.replace(
@@ -74,8 +74,8 @@ try {
 
     // 5. Import the mock prefs class
     const mockModule = await import('file://' + tempFile.get_path());
-    const FastTranslatePreferences = mockModule.default;
-    const prefsInstance = new FastTranslatePreferences({
+    const TranslateAnywherePreferences = mockModule.default;
+    const prefsInstance = new TranslateAnywherePreferences({
         ...metadata,
         version: 1,
         description: 'Test'

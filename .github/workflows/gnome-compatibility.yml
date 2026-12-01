@@ -30,8 +30,8 @@ jobs:
       image: fedora:${{ matrix.fedora }}
       options: --privileged
     env:
-      XDG_RUNTIME_DIR: /tmp/fast-translate-runtime
-      FAST_TRANSLATE_GTK_TESTS: 1
+      XDG_RUNTIME_DIR: /tmp/translate-anywhere-runtime
+      TRANSLATE_ANYWHERE_GTK_TESTS: 1
       GALLIUM_DRIVER: llvmpipe
       LIBGL_ALWAYS_SOFTWARE: 1
     steps:

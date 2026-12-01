@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<schemalist gettext-domain="fast-translate@holodsasha170804-afk.github.io">
-    <enum id="org.gnome.shell.extensions.fast-translate.source-lang">
+<schemalist gettext-domain="translate-anywhere@holodsasha170804-afk.github.io">
+    <enum id="org.gnome.shell.extensions.translate-anywhere.source-lang">
         <value value="0" nick="Auto (AUTO)"/>
         <value value="1" nick="Bulgarian (BG)"/>
         <value value="2" nick="Czech (CS)"/>
@@ -69,7 +69,7 @@
         <value value="65" nick="Uzbek (UZ)"/>
         <value value="66" nick="Chinese Traditional (ZH-TW)"/>
     </enum>
-    <enum id="org.gnome.shell.extensions.fast-translate.target-lang">
+    <enum id="org.gnome.shell.extensions.translate-anywhere.target-lang">
         <value value="0" nick="Bulgarian (BG)"/>
         <value value="1" nick="Czech (CS)"/>
         <value value="2" nick="Danish (DA)"/>
@@ -137,17 +137,18 @@
         <value value="64" nick="Uzbek (UZ)"/>
         <value value="65" nick="Chinese Traditional (ZH-TW)"/>
     </enum>
-    <enum id="org.gnome.shell.extensions.fast-translate.formality">
+    <enum id="org.gnome.shell.extensions.translate-anywhere.formality">
         <value value="0" nick="default"/>
         <value value="1" nick="more"/>
         <value value="2" nick="less"/>
     </enum>
-    <enum id="org.gnome.shell.extensions.fast-translate.translation-service">
+    <enum id="org.gnome.shell.extensions.translate-anywhere.translation-service">
         <value value="0" nick="DeepL"/>
         <value value="1" nick="Google Translate"/>
     </enum>
 
-    <schema path="/org/gnome/shell/extensions/fast-translate/" id="org.gnome.shell.extensions.fast-translate">
+    <!-- Preserve the dconf path so existing installations keep their settings. -->
+    <schema path="/org/gnome/shell/extensions/fast-translate/" id="org.gnome.shell.extensions.translate-anywhere">
         <key name="interface-language" type="s">
             <default>'system'</default>
             <choices>
@@ -170,17 +171,17 @@
         <key name="target-language-history" type="s">
             <default>'{}'</default>
         </key>
-        <key name="translation-service" enum="org.gnome.shell.extensions.fast-translate.translation-service">
+        <key name="translation-service" enum="org.gnome.shell.extensions.translate-anywhere.translation-service">
             <default>'Google Translate'</default>
             <summary>Translation service</summary>
             <description>The translation service to use (DeepL or Google Translate)</description>
         </key>
-        <key name="source-lang" enum="org.gnome.shell.extensions.fast-translate.source-lang">
+        <key name="source-lang" enum="org.gnome.shell.extensions.translate-anywhere.source-lang">
             <default>'Auto (AUTO)'</default>
             <summary>Source language</summary>
             <description>Language of the text to be translated</description>
         </key>
-        <key name="target-lang" enum="org.gnome.shell.extensions.fast-translate.target-lang">
+        <key name="target-lang" enum="org.gnome.shell.extensions.translate-anywhere.target-lang">
             <default>'Spanish (ES)'</default>
             <summary>Target language</summary>
             <description>The language into which the text should be translated</description>
@@ -195,7 +196,7 @@
             <summary>Preserve formatting</summary>
             <description>Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects</description>
         </key>
-        <key name="formality" enum="org.gnome.shell.extensions.fast-translate.formality">
+        <key name="formality" enum="org.gnome.shell.extensions.translate-anywhere.formality">
             <default>'default'</default>
             <summary>Formality</summary>
             <description>Sets whether the translated text should lean towards formal or informal language</description>

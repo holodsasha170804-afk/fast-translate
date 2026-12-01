@@ -11,7 +11,7 @@ promptNewTranslation() {
     if [[ "$reply" = "Y" ]] || [[ "$reply" = "y" ]] || [[ -z "$reply" ]]; then
       msginit --input=po/messages.pot --locale="$1" --output-file="po/$1.po"
       #Add copyright info
-      sed -i "2s/.*/# Copyright (C) $(date +%Y) Fast Translate contributors/" "po/$1.po"
+      sed -i "2s/.*/# Copyright (C) $(date +%Y) Translate Anywhere contributors/" "po/$1.po"
     fi
   fi
 }

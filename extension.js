@@ -1,5 +1,5 @@
 /*
- * fast-translate@holodsasha170804-afk.github.io
+ * translate-anywhere@holodsasha170804-afk.github.io
  *
  * Copyright (c) 2022 Lorenzo Carbonell Cerezo <a.k.a. atareao>
  *
@@ -191,15 +191,22 @@ class Tooltip {
     }
 }
 
+function createPanelIcon(extension) {
+    return new St.Icon({
+        gicon: new Gio.FileIcon({file: extension.dir.get_child('icons').get_child('translate-anywhere.svg')}),
+        style_class: 'system-status-icon',
+    });
+}
+
 // All widget signals connected below store their handler IDs (this._*Id)
 // and are explicitly disconnected in destroy() via _disconnectWidgetSignals().
 // One-shot GLib.idle_add sources go through this._trackIdle() and pending ones
 // are cancelled in destroy() via _clearIdleSources(). Actors destroyed with the
 // menu also auto-drop handlers, but explicit disconnects leave nothing behind.
-var FastTranslate = GObject.registerClass(
-    class FastTranslate extends PanelMenu.Button {
+var TranslateAnywhere = GObject.registerClass(
+    class TranslateAnywhere extends PanelMenu.Button {
         _init(extension) {
-            super._init(0.5, 'FastTranslate', false);
+            super._init(0.5, 'TranslateAnywhere', false);
             this._extension = extension;
             this._settings = extension.getSettings();
 
@@ -235,9 +242,6 @@ var FastTranslate = GObject.registerClass(
             this._quickTranslateText = null;
             this._quickTranslatePointerAnchor = null;
             this._quickTranslateTimedOutGeneration = null;
-            this._interfaceSettings = null;
-            this._colorSchemeChangedId = null;
-            this._gtkThemeChangedId = null;
             // Debounced typing translation (see _menuTranslationBlock).
             this._inputTextChangedId = null;
             this._typingDebounceId = null;
@@ -260,7 +264,7 @@ var FastTranslate = GObject.registerClass(
 
             /* Icon indicator */
             let box = new St.BoxLayout();
-            this.icon = new St.Icon({ style_class: 'system-status-icon' });
+            this.icon = createPanelIcon(this._extension);
             box.add_child(this.icon);
             this.add_child(box);
 
@@ -280,7 +284,7 @@ var FastTranslate = GObject.registerClass(
             this.menu.addMenuItem(this.autoPasteSwitch);
             this._autoPasteToggledId = this.autoPasteSwitch.connect('toggled', (item, state) => {
                 this._settings.set_boolean('auto-paste', state);
-                this._set_icon_indicator();
+                this._updatePanelIcon();
             });
 
             this.autoTranslateSwitch = new PopupMenu.PopupSwitchMenuItem(
@@ -319,21 +323,7 @@ var FastTranslate = GObject.registerClass(
             });
             this.menu.addMenuItem(this.settingsMenuItem);
 
-            /* System theme tracking for auto dark icons */
-            try {
-                this._interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
-                this._colorSchemeChangedId = this._interfaceSettings.connect('changed::color-scheme', () => {
-                    this._updateDarkTheme();
-                });
-                this._gtkThemeChangedId = this._interfaceSettings.connect('changed::gtk-theme', () => {
-                    this._updateDarkTheme();
-                });
-            } catch (e) {
-                this._interfaceSettings = null;
-            }
-
             /* Init */
-            this._set_icon_indicator();
             this._settingsChanged();
             this._settingsChangedId = this._settings.connect('changed', (settings, key) => {
                 if (key === 'interface-language' || key.endsWith('-language-usage') || key.endsWith('-language-history')) return;
@@ -386,49 +376,6 @@ var FastTranslate = GObject.registerClass(
 
             this._settings.disconnect(this._settingsChangedId);
             this._settingsChangedId = null;
-        }
-
-        // Auto dark icons: follow the system color-scheme instead of a manual
-        // toggle (the top bar follows the system theme).
-        _resolveDarkTheme() {
-            if (this._interfaceSettings) {
-                try {
-                    const scheme = this._interfaceSettings.get_string('color-scheme');
-                    if (scheme === 'prefer-dark') return true;
-                    if (scheme === 'prefer-light' || scheme === 'default') return false;
-                } catch (e) {
-                    // Fall through to gtk-theme check.
-                }
-                try {
-                    const gtkTheme = this._interfaceSettings.get_string('gtk-theme');
-                    if (gtkTheme && gtkTheme.toLowerCase().includes('dark')) return true;
-                } catch (e) {
-                    // Schema key missing; assume light.
-                }
-            }
-            return false;
-        }
-
-        _updateDarkTheme() {
-            if (this._destroyed) {
-                return;
-            }
-            this._darktheme = this._resolveDarkTheme();
-            this._set_icon_indicator();
-        }
-
-        _disconnectInterfaceSettings() {
-            if (this._interfaceSettings) {
-                if (this._colorSchemeChangedId) {
-                    this._interfaceSettings.disconnect(this._colorSchemeChangedId);
-                    this._colorSchemeChangedId = null;
-                }
-                if (this._gtkThemeChangedId) {
-                    this._interfaceSettings.disconnect(this._gtkThemeChangedId);
-                    this._gtkThemeChangedId = null;
-                }
-                this._interfaceSettings = null;
-            }
         }
 
         // Register a one-shot idle source so a pending callback can be cancelled
@@ -521,13 +468,12 @@ var FastTranslate = GObject.registerClass(
             this._url = this._getValue('url');
             this._apikey = this._getValue('apikey');
             this._notifications = this._getValue('notifications');
-            this._darktheme = this._resolveDarkTheme();
 
             this.autoPasteSwitch.setToggleState(this._getValue('auto-paste'));
             this.autoTranslateSwitch.setToggleState(this._getValue('auto-translate'));
             this.autoCopySwitch.setToggleState(this._getValue('auto-copy'));
 
-            this._set_icon_indicator();
+            this._updatePanelIcon();
             this._unbindShortcut();
             this._bindShortcut();
         }
@@ -575,7 +521,7 @@ var FastTranslate = GObject.registerClass(
             } catch (e) {
                 this._quickTranslateLoading = null;
                 this._quickTranslateLoadingGeneration = null;
-                console.error(`Fast Translate: could not show loading popover: ${e.message || e}`);
+                console.error(`Translate Anywhere: could not show loading popover: ${e.message || e}`);
             }
         }
 
@@ -739,9 +685,9 @@ var FastTranslate = GObject.registerClass(
                         }
                     );
                 } catch (e) {
-                    console.error(`Fast Translate: could not monitor clipboard selection: ${e.message || e}`);
+                    console.error(`Translate Anywhere: could not monitor clipboard selection: ${e.message || e}`);
                     this._cancelQuickCopy();
-                    Main.notify("Fast Translate", _("Could not copy the selected text"));
+                    Main.notify("Translate Anywhere", _("Could not copy the selected text"));
                     onFailure?.();
                     return;
                 }
@@ -761,7 +707,7 @@ var FastTranslate = GObject.registerClass(
                         }
                         this._quickCopyWaitId = null;
                         this._cancelQuickCopy();
-                        Main.notify("Fast Translate", _("Release the shortcut keys and try again"));
+                        Main.notify("Translate Anywhere", _("Release the shortcut keys and try again"));
                         onFailure?.();
                         return GLib.SOURCE_REMOVE;
                     }
@@ -770,7 +716,7 @@ var FastTranslate = GObject.registerClass(
                     this._quickCopyInjected = true;
                     if (!this._sendVirtualCopyShortcut()) {
                         this._cancelQuickCopy();
-                        Main.notify("Fast Translate", _("Could not copy the selected text"));
+                        Main.notify("Translate Anywhere", _("Could not copy the selected text"));
                         onFailure?.();
                         return GLib.SOURCE_REMOVE;
                     }
@@ -825,7 +771,7 @@ var FastTranslate = GObject.registerClass(
                 kb.notify_keyval(timeUs + 3000, Clutter.KEY_Control_L, released);
                 return true;
             } catch (e) {
-                console.error(`Fast Translate: virtual Ctrl+C failed: ${e.message || e}`);
+                console.error(`Translate Anywhere: virtual Ctrl+C failed: ${e.message || e}`);
                 this._virtualKeyboard = null;
                 return false;
             }
@@ -836,7 +782,7 @@ var FastTranslate = GObject.registerClass(
                 const source = getInputSourceManager()?.currentSource;
                 return !!source && isNonLatinXkbLayout(source.xkbId);
             } catch (e) {
-                console.error(`Fast Translate: could not read input source: ${e.message || e}`);
+                console.error(`Translate Anywhere: could not read input source: ${e.message || e}`);
                 return false;
             }
         }
@@ -855,7 +801,7 @@ var FastTranslate = GObject.registerClass(
                 if (!hasText || !changed) {
                     if (!ownerChanged) {
                         this._cancelQuickCopy();
-                        Main.notify("Fast Translate", _("Select text and try again"));
+                        Main.notify("Translate Anywhere", _("Select text and try again"));
                         onFailure?.();
                     }
                     return;
@@ -1188,7 +1134,7 @@ var FastTranslate = GObject.registerClass(
                 try {
                     onSettled?.();
                 } catch (e) {
-                    console.error(`Fast Translate: completion callback failed: ${e.message || e}`);
+                    console.error(`Translate Anywhere: completion callback failed: ${e.message || e}`);
                 }
             };
 
@@ -1197,7 +1143,7 @@ var FastTranslate = GObject.registerClass(
                 return;
             }
             if (fromText.length > MAX_INPUT_CHARS) {
-                Main.notify("Fast Translate", _("Text too long (max %d characters)").format(MAX_INPUT_CHARS));
+                Main.notify("Translate Anywhere", _("Text too long (max %d characters)").format(MAX_INPUT_CHARS));
                 settle();
                 return;
             }
@@ -1217,7 +1163,7 @@ var FastTranslate = GObject.registerClass(
                     message = Soup.Message.new('POST', url);
                     if (!message) throw new Error(_("Invalid URL"));
                 } catch (e) {
-                    Main.notify("Fast Translate", `${_("Error")}: ${e.message}`);
+                    Main.notify("Translate Anywhere", `${_("Error")}: ${e.message}`);
                     settle();
                     return;
                 }
@@ -1252,7 +1198,7 @@ var FastTranslate = GObject.registerClass(
 
                 // The DeepL endpoint URL is user-editable: never send the key over plaintext.
                 if (!this._isDeepLUrlSecure()) {
-                    Main.notify("Fast Translate", _("DeepL URL must use https://"));
+                    Main.notify("Translate Anywhere", _("DeepL URL must use https://"));
                     settle();
                     return;
                 }
@@ -1261,7 +1207,7 @@ var FastTranslate = GObject.registerClass(
                     message = Soup.Message.new('POST', this._url);
                     if (!message) throw new Error(_("Invalid URL"));
                 } catch (e) {
-                    Main.notify("Fast Translate", `${_("Error")}: ${e.message}`);
+                    Main.notify("Translate Anywhere", `${_("Error")}: ${e.message}`);
                     settle();
                     return;
                 }
@@ -1286,7 +1232,7 @@ var FastTranslate = GObject.registerClass(
                             resBytes = session.send_and_read_finish(result);
                         } catch (e) {
                             if (!this._destroyed && !cancellable?.is_cancelled()) {
-                                Main.notify("Fast Translate", `${_("Error")}: ${e.message || e}`);
+                                Main.notify("Translate Anywhere", `${_("Error")}: ${e.message || e}`);
                             }
                             settle();
                             return;
@@ -1312,14 +1258,14 @@ var FastTranslate = GObject.registerClass(
                                 callback(toText, this._translation_service === 1 ? json[2]
                                         : json.translations?.[0]?.detected_source_language);
                             } else if (this._translation_service === 1 && (message.status_code === 403 || message.status_code === 429)) {
-                                Main.notify("Fast Translate", _("Rate-limited or blocked by Google Translate. Please try again later."));
+                                Main.notify("Translate Anywhere", _("Rate-limited or blocked by Google Translate. Please try again later."));
                             } else if (message.status_code === 403) {
-                                Main.notify("Fast Translate", _("Auth failed (403): check API key and URL in settings"));
+                                Main.notify("Translate Anywhere", _("Auth failed (403): check API key and URL in settings"));
                             } else {
-                                Main.notify("Fast Translate", `${_("Error")}: ${message.status_code}`);
+                                Main.notify("Translate Anywhere", `${_("Error")}: ${message.status_code}`);
                             }
                         } catch (e) {
-                            Main.notify("Fast Translate", `${_("Error")}: ${e.message || e}`);
+                            Main.notify("Translate Anywhere", `${_("Error")}: ${e.message || e}`);
                         } finally {
                             settle();
                         }
@@ -1327,7 +1273,7 @@ var FastTranslate = GObject.registerClass(
                 );
             } catch (e) {
                 if (!this._destroyed && !cancellable?.is_cancelled()) {
-                    Main.notify("Fast Translate", `${_("Error")}: ${e.message || e}`);
+                    Main.notify("Translate Anywhere", `${_("Error")}: ${e.message || e}`);
                 }
                 settle();
             }
@@ -1338,7 +1284,7 @@ var FastTranslate = GObject.registerClass(
                 this.errorLabel.text = messageText;
                 this.errorLabel.visible = true;
             } else {
-                Main.notify("Fast Translate", messageText);
+                Main.notify("Translate Anywhere", messageText);
             }
         }
 
@@ -1720,24 +1666,8 @@ var FastTranslate = GObject.registerClass(
             return this._settings.get_value(keyName).deep_unpack();
         }
 
-        _set_icon_indicator() {
-            let active = this.autoPasteSwitch.state;
-            let themeString = (this._darktheme ? 'dark' : 'light');
-            let statusString = (active ? 'active' : 'paused');
-            let iconString = `fast-translate-${statusString}-${themeString}`;
-            this.icon.set_gicon(this._get_icon(iconString));
-        }
-
-        _get_icon(iconName) {
-            const iconsDir = this._extension.dir.get_child("icons");
-            let fileIcon = iconsDir.get_child(`${iconName}.svg`);
-            if (fileIcon.query_exists(null) === false) {
-                fileIcon = iconsDir.get_child(`${iconName}.png`);
-            }
-            if (fileIcon.query_exists(null) === false) {
-                return null;
-            }
-            return Gio.Icon.new_for_string(fileIcon.get_path());
+        _updatePanelIcon() {
+            this.icon.opacity = this.autoPasteSwitch.state ? 255 : 160;
         }
 
         _settingsChanged() {
@@ -1804,7 +1734,6 @@ var FastTranslate = GObject.registerClass(
                 this._tooltips = null;
             }
             this._disconnectSettings();
-            this._disconnectInterfaceSettings();
             this._unbindShortcut();
             this._cancelQuickCopy();
             this._virtualKeyboard = null;
@@ -1871,7 +1800,7 @@ function addSpeechButton(container, textActor, controller, getLanguage, onTextCh
     return button;
 }
 
-export default class FastTranslateExtension extends Extension {
+export default class TranslateAnywhereExtension extends Extension {
     constructor(metadata) {
         super(metadata);
         this.initTranslations(this.metadata['gettext-domain']);
@@ -1896,13 +1825,10 @@ export default class FastTranslateExtension extends Extension {
     _replaceIndicator() {
         this._indicator?.destroy();
         if (this._localeSettings.get_boolean('setup-complete')) {
-            this._indicator = new FastTranslate(this);
+            this._indicator = new TranslateAnywhere(this);
         } else {
-            this._indicator = new PanelMenu.Button(0.5, 'Fast Translate');
-            this._indicator.add_child(new St.Icon({
-                gicon: Gio.icon_new_for_string(`${this.path}/icons/fast-translate-icon.svg`),
-                style_class: 'system-status-icon',
-            }));
+            this._indicator = new PanelMenu.Button(0.5, 'Translate Anywhere');
+            this._indicator.add_child(createPanelIcon(this));
             const setupItem = new PopupMenu.PopupMenuItem(_('First-time setup'));
             setupItem.connect('activate', () => this.openPreferences());
             this._indicator.menu.addMenuItem(setupItem);

@@ -9,7 +9,7 @@ const metadata = JSON.parse(readFileSync('metadata.json', 'utf8'));
 const domain = metadata['gettext-domain'];
 const locales = ['de', 'es', 'nl', 'ru', 'fr', 'pt', 'zh_CN'];
 const examples = {de: 'Übersetzen', es: 'Traducir', nl: 'Vertalen', ru: 'Перевести', fr: 'Traduire', pt: 'Traduzir', zh_CN: '翻译'};
-const temporary = mkdtempSync(join(tmpdir(), 'fast-translate-localization-'));
+const temporary = mkdtempSync(join(tmpdir(), 'translate-anywhere-localization-'));
 
 function msgids(po) {
     return po.split(/\n\n/).flatMap(block => {
@@ -81,8 +81,8 @@ try {
     for (const language of systemLocale ? ['de', 'ru', 'zh_CN'] : []) {
         execFileSync('gjs', ['-m', 'test/prefs-validator.js'], {
             env: {...process.env, LC_ALL: systemLocale, LANGUAGE: language,
-                FAST_TRANSLATE_TEST_LOCALEDIR: temporary,
-                FAST_TRANSLATE_EXPECTED_TRANSLATE: examples[language]},
+                TRANSLATE_ANYWHERE_TEST_LOCALEDIR: temporary,
+                TRANSLATE_ANYWHERE_EXPECTED_TRANSLATE: examples[language]},
             stdio: 'inherit',
         });
     }

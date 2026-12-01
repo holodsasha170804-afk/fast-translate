@@ -21,10 +21,8 @@ fail() { echo "❌ $1"; exit 1; }
 
 # 1. Required files (mirrors scripts/pack.sh staging)
 for f in extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css \
-    schemas/org.gnome.shell.extensions.fast-translate.gschema.xml \
-    icons/fast-translate-active-dark.svg icons/fast-translate-active-light.svg \
-    icons/fast-translate-paused-dark.svg icons/fast-translate-paused-light.svg \
-    icons/fast-translate-icon.svg icons/fast-translate-icon.png icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg; do
+    schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml \
+    icons/translate-anywhere.svg icons/translate-anywhere-128.png icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg; do
     echo "$LIST" | grep -qxF "$f" || fail "missing required file: $f"
 done
 echo "$LIST" | grep -q '^locale/.*/.*\.mo$' || fail "no compiled locale .mo files"
@@ -41,7 +39,7 @@ unzip -p "$ZIP" metadata.json | cmp --silent metadata.json - || fail "packed met
 
 # Translation filenames and schema must use the active metadata domain.
 DOMAIN=$(python3 -c "import json; print(json.load(open('metadata.json'))['gettext-domain'])")
-grep -qF "gettext-domain=\"$DOMAIN\"" schemas/org.gnome.shell.extensions.fast-translate.gschema.xml \
+grep -qF "gettext-domain=\"$DOMAIN\"" schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml \
     || fail "schema gettext domain does not match metadata"
 for catalog in po/*.po; do
     language="${catalog##*/}"
@@ -54,10 +52,8 @@ done
 # Without this the gate passes on a stale zip after source edits.
 STALE=""
 for f in extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css \
-    schemas/org.gnome.shell.extensions.fast-translate.gschema.xml \
-    icons/fast-translate-active-dark.svg icons/fast-translate-active-light.svg \
-    icons/fast-translate-paused-dark.svg icons/fast-translate-paused-light.svg \
-    icons/fast-translate-icon.svg icons/fast-translate-icon.png icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg \
+    schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml \
+    icons/translate-anywhere.svg icons/translate-anywhere-128.png icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg \
     po/*.po po/messages.pot; do
     if [ "$f" -nt "$ZIP" ]; then
         STALE="$STALE $f"

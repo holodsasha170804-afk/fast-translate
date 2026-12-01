@@ -4,7 +4,7 @@ global.testRunnerPromise = (async () => {
     let restoreSetup = () => {};
     try {
         const Main = await import("resource:///org/gnome/shell/ui/main.js");
-        const ext = Main.extensionManager.lookup("fast-translate@holodsasha170804-afk.github.io");
+        const ext = Main.extensionManager.lookup("translate-anywhere@holodsasha170804-afk.github.io");
         if (!ext) {
             return { success: false, error: "Extension not found" };
         }
@@ -37,7 +37,7 @@ global.testRunnerPromise = (async () => {
         const indicator = ext.stateObj ? ext.stateObj._indicator : null;
         if (!indicator?.inputEntry || !indicator._shortcutBound)
             throw new Error('Confirmed setup did not activate translation and its shortcut');
-        const expectedTranslate = GLibModule.getenv("FAST_TRANSLATE_EXPECTED_TRANSLATE");
+        const expectedTranslate = GLibModule.getenv("TRANSLATE_ANYWHERE_EXPECTED_TRANSLATE");
         if (expectedTranslate && _("Translate") !== expectedTranslate) {
             return { success: false, error: "Nested shell did not load the requested gettext catalog: " + _("Translate") + ", LANGUAGE=" + GLibModule.getenv("LANGUAGE") + ", locale=" + Gettext.setlocale(Gettext.LocaleCategory.MESSAGES, null) };
         }
@@ -54,7 +54,7 @@ global.testRunnerPromise = (async () => {
             if (actual !== expected) return { success: false, error: "Mixed panel language: " + actual + " != " + expected };
         }
         // Optional visual artifact from the isolated shell, never the live desktop.
-        const screenshotPath = GLibModule.getenv("FAST_TRANSLATE_TEST_SCREENSHOT");
+        const screenshotPath = GLibModule.getenv("TRANSLATE_ANYWHERE_TEST_SCREENSHOT");
         if (screenshotPath) {
             await import("resource:///org/gnome/shell/ui/screenshot.js");
             const ShellModule = (await import("gi://Shell")).default;

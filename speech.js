@@ -55,7 +55,7 @@ export class SpeechController {
                 if (!chunk.trim()) continue;
                 state('loading');
                 const bytes = await this._request('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + encodeURIComponent(lang) + '&q=' + encodeURIComponent(chunk), task);
-                const [fd, path] = GLib.file_open_tmp('fast-translate-speech-XXXXXX.mp3');
+                const [fd, path] = GLib.file_open_tmp('translate-anywhere-speech-XXXXXX.mp3');
                 GLib.close(fd);
                 task.path = path;
                 Gio.File.new_for_path(path).replace_contents(bytes.get_data(), null, false, Gio.FileCreateFlags.PRIVATE, task.cancel);

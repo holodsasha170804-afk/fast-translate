@@ -1,5 +1,5 @@
 /**
-  * Pure helper functions for Fast Translate.
+  * Pure helper functions for Translate Anywhere.
   * These functions do not rely on GJS-specific window manager APIs and can be tested in Node.js.
   */
 

@@ -65,7 +65,7 @@ assert.strictEqual(localizeLanguageName('English American (EN-US)', fakeGettext)
 assert.strictEqual(localizeLanguageName('Russian (RU)'), 'Russian');
 assert.strictEqual(localizeLanguageDescription('Unknown (XX)', fakeGettext), 'Unknown (XX)');
 assert.strictEqual(localizeLanguageDescription(null, fakeGettext), '');
-const schema = readFileSync(new URL('../schemas/org.gnome.shell.extensions.fast-translate.gschema.xml', import.meta.url), 'utf8');
+const schema = readFileSync(new URL('../schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml', import.meta.url), 'utf8');
 const enumValues = role => [...schema.match(new RegExp(role + '-lang">([\\s\\S]*?)</enum>'))[1]
     .matchAll(/value="(\d+)" nick="([^"]+)"/g)].map(match => ({index: Number(match[1]), nick: match[2]}));
 const sources = enumValues('source'), targets = enumValues('target');

@@ -1,15 +1,15 @@
-# Simplified Chinese translation for Fast Translate.
-# Copyright (C) 2026 Fast Translate contributors
-# This file is distributed under the same license as Fast Translate.
-# Updated for Fast Translate, 2026.
+# Simplified Chinese translation for Translate Anywhere.
+# Copyright (C) 2026 Translate Anywhere contributors
+# This file is distributed under the same license as Translate Anywhere.
+# Updated for Translate Anywhere, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: fast-translate@holodsasha170804-afk.github.io\n"
+"Project-Id-Version: translate-anywhere@holodsasha170804-afk.github.io\n"
 "Report-Msgid-Bugs-To: https://github.com/holodsasha170804-afk/fast-translate/"
 "issues\n"
 "POT-Creation-Date: 2026-11-30 16:02+0100\n"
 "PO-Revision-Date: 2026-11-30 14:00+0100\n"
-"Last-Translator: Fast Translate contributors\n"
+"Last-Translator: Translate Anywhere contributors\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -305,7 +305,7 @@ msgid "Less formal"
 msgstr "更随意"
 
 #: prefs.js:243
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:200
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:200
 msgid "Formality"
 msgstr "正式程度"
 
@@ -435,13 +435,13 @@ msgid "Support development"
 msgstr "支持开发"
 
 #: prefs.js:515
-msgid "Enjoy Fast Translate?"
-msgstr "喜欢 Fast Translate？"
+msgid "Enjoy Translate Anywhere?"
+msgstr "喜欢 Translate Anywhere？"
 
 #: prefs.js:521
 msgid ""
-"Support independent development and help make Fast Translate even better."
-msgstr "支持独立开发，让 Fast Translate 变得更好。"
+"Support independent development and help make Translate Anywhere even better."
+msgstr "支持独立开发，让 Translate Anywhere 变得更好。"
 
 #: prefs.js:528 prefs.js:535
 msgid "Buy me a coffee"
@@ -796,139 +796,139 @@ msgstr "乌兹别克语"
 msgid "Chinese Traditional"
 msgstr "繁体中文"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:175
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:175
 msgid "Translation service"
 msgstr "翻译服务"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:176
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:176
 msgid "The translation service to use (DeepL or Google Translate)"
 msgstr "要使用的翻译服务（DeepL 或 Google 翻译）"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:180
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:180
 msgid "Source language"
 msgstr "源语言"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:181
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:181
 msgid "Language of the text to be translated"
 msgstr "待翻译文本的语言"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:185
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:185
 msgid "Target language"
 msgstr "目标语言"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:186
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:186
 msgid "The language into which the text should be translated"
 msgstr "文本要翻译成的语言"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:190
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:190
 msgid "Split sentences"
 msgstr "拆分句子"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:191
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:191
 msgid ""
 "Sets whether the translation engine should first split the input into "
 "sentences"
 msgstr "设置翻译引擎是否应先将输入拆分为句子"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:195
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:195
 msgid "Preserve formatting"
 msgstr "保留格式"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:196
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:196
 msgid ""
 "Sets whether the translation engine should respect the original formatting, "
 "even if it would usually correct some aspects"
 msgstr "设置翻译引擎是否应保留原始格式，即使它通常会进行调整"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:201
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:201
 msgid ""
 "Sets whether the translated text should lean towards formal or informal "
 "language"
 msgstr "设置译文应偏向正式还是非正式用语"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:205
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:205
 msgid "Url"
 msgstr "API URL"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:206
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:206
 msgid "The url of DeepL"
 msgstr "DeepL 服务的 URL"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:210
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:210
 msgid "DeepL API key"
 msgstr "DeepL API 密钥"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:211
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:211
 msgid "Set DeepL API key"
 msgstr "设置 DeepL API 密钥"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:215
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:215
 msgid "Quick Translate shortcut"
 msgstr "快速翻译快捷键"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:216
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:216
 msgid ""
 "Shortcut to copy the active text selection and translate it in a floating "
 "popup"
 msgstr "复制当前所选文本并在浮动弹窗中翻译的快捷键"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:220
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:220
 msgid "Show notifications"
 msgstr "显示通知"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:221
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:221
 msgid "Show notifications on translation"
 msgstr "翻译时显示通知"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:225
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:225
 msgid "Auto paste"
 msgstr "自动粘贴"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:226
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:226
 msgid "Paste automatically the content of the clipboard in the input text box"
 msgstr "自动将剪贴板内容粘贴到输入框"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:230
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:230
 msgid "Auto copy"
 msgstr "自动复制"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:231
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:231
 msgid "Copy automatically the content of the output box in the clipboard"
 msgstr "自动将输出框内容复制到剪贴板"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:235
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:235
 msgid "Floating Auto Copy"
 msgstr "自动复制弹窗结果"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:236
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:236
 msgid ""
 "Copy automatically the content of the floating translation window to the "
 "clipboard"
 msgstr "自动将浮动翻译窗口的内容复制到剪贴板"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:240
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:240
 msgid "Background Mode"
 msgstr "在后台运行"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:241
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:241
 msgid ""
 "Translate in background when Quick Translate is triggered instead of showing "
 "the floating window"
 msgstr "触发快速翻译时在后台翻译，而不显示浮动窗口"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:245
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:245
 msgid "Show Notification in Background Mode"
 msgstr "后台通知"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:246
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:246
 msgid "Display a notification when background translation finishes"
 msgstr "后台翻译完成时显示通知"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:250
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:250
 msgid "Auto translate"
 msgstr "自动翻译"
 
-#: schemas/org.gnome.shell.extensions.fast-translate.gschema.xml:251
+#: schemas/org.gnome.shell.extensions.translate-anywhere.gschema.xml:251
 msgid ""
 "Translate automatically the content of the input box and the set the result "
 "in the output box"

@@ -37,7 +37,7 @@ export class InterfaceTranslations {
         this.messages = new Map();
         if (this.language !== 'system' && this.language !== 'en') {
             try { this.messages = decodeMessageCatalog(loadCatalog(this.language)); }
-            catch (error) { console.error(`Fast Translate: cannot load ${this.language} catalog: ${error.message}`); }
+            catch (error) { console.error(`Translate Anywhere: cannot load ${this.language} catalog: ${error.message}`); }
         }
     }
 

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="90 109 1062 1062" role="img" aria-labelledby="title">
+  <title id="title">Translate Anywhere</title>
+  <defs>
+    <linearGradient id="base" x1="370" y1="140" x2="841" y2="1141" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#232a3d"/>
+      <stop offset=".44" stop-color="#141a2b"/>
+      <stop offset="1" stop-color="#0d1222"/>
+    </linearGradient>
+    <radialGradient id="base-light" cx="30%" cy="6%" r="79%">
+      <stop stop-color="#303b50" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#303b50" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="base-edge" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#617086" stop-opacity=".35"/>
+      <stop offset=".31" stop-color="#617086" stop-opacity=".09"/>
+      <stop offset=".75" stop-color="#000410" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#252e48" stop-opacity=".24"/>
+    </linearGradient>
+    <linearGradient id="arc-top" x1="300" y1="287" x2="438" y2="419" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20b9ff"/>
+      <stop offset="1" stop-color="#1286f6"/>
+    </linearGradient>
+    <linearGradient id="arc-bottom" x1="961" y1="793" x2="791" y2="1065" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4467fb"/>
+      <stop offset="1" stop-color="#565af2"/>
+    </linearGradient>
+    <linearGradient id="globe-light" x1="563" y1="328" x2="951" y2="725" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b5cbff"/>
+      <stop offset=".54" stop-color="#9bb9fb"/>
+      <stop offset="1" stop-color="#81a6f7"/>
+    </linearGradient>
+    <linearGradient id="tile-dark" x1="279" y1="510" x2="575" y2="793" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4f5c76"/>
+      <stop offset=".43" stop-color="#333f59"/>
+      <stop offset=".78" stop-color="#222b43"/>
+      <stop offset="1" stop-color="#171e34"/>
+    </linearGradient>
+    <linearGradient id="tile-blue" x1="535" y1="614" x2="837" y2="912" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1db2ff"/>
+      <stop offset=".42" stop-color="#0b89fa"/>
+      <stop offset="1" stop-color="#0459f0"/>
+    </linearGradient>
+    <linearGradient id="tile-edge" x1="0" y1="0" x2=".62" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e4edff" stop-opacity=".38"/>
+      <stop offset=".49" stop-color="#b9ddff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#b9ddff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="letter" x1="0" y1="0" x2=".48" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f8faff"/>
+      <stop offset="1" stop-color="#dbe4fa"/>
+    </linearGradient>
+    <filter id="tile-shadow" x="-.24" y="-.24" width="1.48" height="1.5">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <filter id="letter-shadow" x="-.2" y="-.2" width="1.4" height="1.45">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <path id="shell" d="M398 141 H843 C986 141 1106 253 1106 402 V860
+      C1106 1016 986 1140 841 1140 H400 C251 1140 135 1017 135 865 V410
+      C135 254 252 141 398 141 Z"/>
+    <path id="tile-t" d="M347 484 H568 C623 484 666 533 657 588
+      L614 787 C603 838 568 870 521 870 H309 C251 870 213 819 225 762
+      L262 568 C272 515 304 484 347 484 Z"/>
+    <path id="tile-a" d="M654 590 H847 C899 590 929 635 915 686
+      L866 889 C853 940 818 972 775 972 H545 C501 972 474 938 488 894
+      L557 678 C574 623 610 590 654 590 Z"/>
+    <path id="letter-t" d="M373 571 H518 C534 571 544 581 542 595
+      C541 608 531 618 517 618 H470 L439 769 C436 783 425 792 411 792
+      C395 792 386 782 389 768 L419 618 H368 C352 618 343 610 345 597
+      C347 582 358 571 373 571 Z"/>
+    <path id="letter-a" fill-rule="evenodd" d="M699 689 C707 676 718 669 733 669
+      C747 669 756 677 761 692 L810 868 C815 883 804 898 788 899
+      C774 899 766 892 761 879 L751 842 H665 L641 883
+      C633 897 620 903 606 898 C594 894 590 882 597 869 Z
+      M686 800 H740 L722 729 Z"/>
+  </defs>
+
+  <use xlink:href="#shell" fill="url(#base)"/>
+  <use xlink:href="#shell" fill="url(#base-light)" stroke="url(#base-edge)" stroke-width="2.5"/>
+
+  <path fill="url(#arc-top)" d="M302 450 C285 450 272 436 275 417
+    C292 330 372 255 472 255 H519 C536 255 548 266 548 282
+    C548 297 535 309 519 309 H475 C406 309 348 353 331 428
+    C327 442 316 450 302 450 Z"/>
+  <path fill="url(#arc-bottom)" d="M981 783 C998 783 1012 797 1011 815
+    C1008 961 907 1064 784 1064 H750 C735 1064 723 1052 723 1037
+    C723 1023 735 1011 751 1011 H779 C879 1010 948 921 952 810
+    C953 794 966 783 981 783 Z"/>
+
+  <g fill="url(#globe-light)">
+    <path fill-rule="evenodd" d="M443 525 C468 405 587 298 723 298
+      C862 298 975 417 976 572 C976 674 926 758 855 807
+      L835 778 C902 728 940 650 940 573 C940 440 844 334 722 333
+      C605 332 501 426 480 530 Z"/>
+    <path d="M730 302 L752 331 C679 384 647 470 647 578 L609 576
+      C609 461 655 360 730 302 Z"/>
+    <path d="M731 307 L764 302 C826 374 852 498 837 605 L799 602
+      C814 493 791 375 731 307 Z"/>
+    <path d="M500 428 C639 415 801 431 934 470 L944 512
+      C810 472 644 449 490 465 Z"/>
+    <path d="M815 594 C858 592 907 586 953 581 L952 618
+      C906 626 862 632 814 632 Z"/>
+  </g>
+
+  <use xlink:href="#tile-t" transform="translate(0 13)" fill="#040813" opacity=".58" filter="url(#tile-shadow)"/>
+  <use xlink:href="#tile-t" fill="url(#tile-dark)" stroke="url(#tile-edge)" stroke-width="2.6"/>
+  <use xlink:href="#letter-t" transform="translate(0 6)" fill="#0b1120" opacity=".48" filter="url(#letter-shadow)"/>
+  <use xlink:href="#letter-t" fill="url(#letter)"/>
+
+  <use xlink:href="#tile-a" transform="translate(0 14)" fill="#030919" opacity=".59" filter="url(#tile-shadow)"/>
+  <use xlink:href="#tile-a" fill="url(#tile-blue)" stroke="url(#tile-edge)" stroke-width="2.8"/>
+  <use xlink:href="#letter-a" transform="translate(0 7)" fill="#0648bd" opacity=".49" filter="url(#letter-shadow)"/>
+  <use xlink:href="#letter-a" fill="url(#letter)"/>
+</svg>

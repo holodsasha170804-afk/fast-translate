@@ -1,11 +1,11 @@
 /* Scoped to the support card; native Adwaita colors still style the rest of preferences. */
-.fast-translate-support .support-title {
+.translate-anywhere-support .support-title {
     font-size: 16px;
     font-weight: 500;
 }
 
-.fast-translate-support .fast-translate-coffee,
-.fast-translate-support .fast-translate-coffee:visited {
+.translate-anywhere-support .translate-anywhere-coffee,
+.translate-anywhere-support .translate-anywhere-coffee:visited {
     background-image: none;
     background-color: #ffdd00;
     color: #151515;
@@ -18,19 +18,19 @@
     box-shadow: none;
 }
 
-.fast-translate-support .fast-translate-coffee:hover {
+.translate-anywhere-support .translate-anywhere-coffee:hover {
     background-color: #ffe64d;
 }
 
-.fast-translate-support .fast-translate-coffee:active {
+.translate-anywhere-support .translate-anywhere-coffee:active {
     background-color: #e6c600;
 }
 
-.fast-translate-support .fast-translate-coffee label {
+.translate-anywhere-support .translate-anywhere-coffee label {
     text-decoration-line: none;
 }
 
-.fast-translate-support .fast-translate-support-qr {
+.translate-anywhere-support .translate-anywhere-support-qr {
     min-width: 42px;
     min-height: 42px;
     padding: 0;

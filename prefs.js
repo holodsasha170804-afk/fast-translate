@@ -1,5 +1,5 @@
 /*
- * fast-translate@holodsasha170804-afk.github.io
+ * translate-anywhere@holodsasha170804-afk.github.io
  *
  * Copyright (c) 2022 Lorenzo Carbonell Cerezo <a.k.a. atareao>
  *
@@ -66,20 +66,20 @@ function latinKeyvalFor(controller, keyval, keycode) {
             }
         }
     } catch (e) {
-        console.error(`Fast Translate: keycode lookup failed: ${e.message || e}`);
+        console.error(`Translate Anywhere: keycode lookup failed: ${e.message || e}`);
     }
     const qwerty = EVDEV_QWERTY[keycode - XKB_EVDEV_OFFSET];
     return qwerty ? Gdk.unicode_to_keyval(qwerty.charCodeAt(0)) : keyval;
 }
 
-export default class FastTranslatePreferences extends ExtensionPreferences {
+export default class TranslateAnywherePreferences extends ExtensionPreferences {
     constructor(metadata) {
         super(metadata);
         this.initTranslations(this.metadata['gettext-domain']);
     }
 
     fillPreferencesWindow(window) {
-        window.set_title(this.metadata.name ?? 'Fast Translate');
+        window.set_title(this.metadata.name ?? 'Translate Anywhere');
         const settings = this.getSettings();
         const firstSetup = !settings.get_boolean('setup-complete');
         if (firstSetup) {
@@ -571,13 +571,13 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             margin_bottom: 12,
         });
         intro.append(new Gtk.Picture({
-            file: Gio.File.new_for_path(`${this.path}/icons/fast-translate-icon.png`),
+            file: Gio.File.new_for_path(`${this.path}/icons/translate-anywhere-128.png`),
             width_request: 64,
             height_request: 64,
             halign: Gtk.Align.CENTER,
             content_fit: Gtk.ContentFit.CONTAIN,
         }));
-        intro.append(new Gtk.Label({label: 'Fast Translate', css_classes: ['title-1']}));
+        intro.append(new Gtk.Label({label: this.metadata.name ?? 'Translate Anywhere', css_classes: ['title-1']}));
         intro.append(create(Gtk.Label, {
             label: description,
             wrap: true,
@@ -602,13 +602,13 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             margin_end: 20,
         });
         support.append(create(Gtk.Label, {
-            label: _('Enjoy Fast Translate?'),
+            label: _('Enjoy Translate Anywhere?'),
             wrap: true,
             justify: Gtk.Justification.CENTER,
             css_classes: ['support-title'],
         }));
         support.append(create(Gtk.Label, {
-            label: _('Support independent development and help make Fast Translate even better.'),
+            label: _('Support independent development and help make Translate Anywhere even better.'),
             wrap: true,
             justify: Gtk.Justification.CENTER,
             css_classes: ['dim-label'],
@@ -617,7 +617,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
         const coffeeButton = new Gtk.LinkButton({
             uri: coffeeUrl,
             valign: Gtk.Align.CENTER,
-            css_classes: ['fast-translate-coffee'],
+            css_classes: ['translate-anywhere-coffee'],
         });
         const coffeeContent = new Gtk.Box({spacing: 8, halign: Gtk.Align.CENTER});
         coffeeContent.append(supportIcon('support-coffee-symbolic.svg'));
@@ -629,14 +629,14 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
             child: supportIcon('support-qr-symbolic.svg'),
             tooltip_text: _('Show QR Code'),
             valign: Gtk.Align.CENTER,
-            css_classes: ['fast-translate-support-qr'],
+            css_classes: ['translate-anywhere-support-qr'],
         });
         localize(() => qrButton.update_property([Gtk.AccessibleProperty.LABEL], [_('Show QR Code')()]));
         supportActions.append(qrButton);
         support.append(supportActions);
         const supportCard = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
-            css_classes: ['card', 'fast-translate-support'],
+            css_classes: ['card', 'translate-anywhere-support'],
         });
         supportCard.append(support);
         supportGroup.add(supportCard);
@@ -706,7 +706,7 @@ export default class FastTranslatePreferences extends ExtensionPreferences {
 
         const projectGroup = create(Adw.PreferencesGroup, {title: _('Project')});
         addLink(projectGroup, _('Maintainer'), 'Alex', 'https://github.com/holodsasha170804-afk');
-        addLink(projectGroup, _('Source Code'), 'GitHub · holodsasha170804-afk/fast-translate', projectUrl);
+        addLink(projectGroup, _('Source Code'), 'GitHub', projectUrl);
         addLink(projectGroup, _('User Guide'), _('Setup, shortcuts and translation services'), `${projectUrl}#readme`);
         addLink(projectGroup, _('Report an Issue'), _('Share a bug report or suggest an improvement'), `${projectUrl}/issues`);
         const privacyRow = create(Adw.ExpanderRow, {

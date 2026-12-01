@@ -19,22 +19,22 @@ echo "🔍 Checking package freshness and contents..."
 
 # Never run `gnome-extensions install` from the repository. Keep the install
 # source isolated so GNOME tooling cannot touch project files.
-INSTALL_TMP="$(mktemp -d "${TMPDIR:-/tmp}/fast-translate-install-XXXXXX")"
+INSTALL_TMP="$(mktemp -d "${TMPDIR:-/tmp}/translate-anywhere-install-XXXXXX")"
 cleanup() { rm -rf -- "$INSTALL_TMP"; }
 trap cleanup EXIT
 
 cp "$ZIP_PATH" "$INSTALL_TMP/$ZIP_NAME"
 
-echo "📥 Installing Fast Translate locally..."
+echo "📥 Installing Translate Anywhere locally..."
 (cd "$INSTALL_TMP" && gnome-extensions install --force "$ZIP_NAME")
 
 if ! REGISTERED_EXTENSIONS="$(gnome-extensions list)"; then
-    echo "Fast Translate was installed, but querying the GNOME session failed." >&2
+    echo "Translate Anywhere was installed, but querying the GNOME session failed." >&2
     exit 1
 fi
 
 if ! grep -Fxq -- "$EXTENSION_UUID" <<< "$REGISTERED_EXTENSIONS"; then
-    echo "✅ Fast Translate was installed. GNOME Shell will discover it at the next login."
+    echo "✅ Translate Anywhere was installed. GNOME Shell will discover it at the next login."
     echo "Sign out of GNOME and sign back in, then run: bash scripts/reload.sh"
     exit 0
 fi
@@ -42,4 +42,4 @@ fi
 echo "🔄 Reloading the extension..."
 bash "$REPO_ROOT/scripts/reload.sh"
 
-echo "✅ Fast Translate applied to this device."
+echo "✅ Translate Anywhere applied to this device."

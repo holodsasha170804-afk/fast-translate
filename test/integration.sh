@@ -29,7 +29,7 @@ JS_CODE=$(cat test/eval-test.js)
 export JS_CODE
 QUERY_CODE="global.testRunnerResult || JSON.stringify({ success: false, error: 'Asynchronous test run timed out or failed to resolve' })"
 export QUERY_CODE
-LOG_FILE=$(mktemp "${TMPDIR:-/tmp}/fast-translate-integration-XXXXXX.log")
+LOG_FILE=$(mktemp "${TMPDIR:-/tmp}/translate-anywhere-integration-XXXXXX.log")
 export LOG_FILE
 
 # Session-service spam (dbus-daemon, evolution, portals, DING, GSConnect, ...)
@@ -62,7 +62,7 @@ dbus-run-session bash -c '
     export GSETTINGS_SCHEMA_DIR="$(pwd)/schemas"
 
     echo "🚀 Starting headless GNOME Shell session..."
-    export WAYLAND_DISPLAY="fast-translate-${DCONF_PROFILE_DIR##*/}"
+    export WAYLAND_DISPLAY="translate-anywhere-${DCONF_PROFILE_DIR##*/}"
     SHELL_ARGS=(
         --headless
         --wayland-display "$WAYLAND_DISPLAY"
@@ -91,11 +91,11 @@ dbus-run-session bash -c '
 
     probe_extension() {
         gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval \
-            "global.fastTranslateProbe = null; import(\"resource:///org/gnome/shell/ui/main.js\").then(Main => { const ext = Main.extensionManager.lookup(\"$EXTENSION_UUID\"); global.fastTranslateProbe = JSON.stringify({uuid: \"$EXTENSION_UUID\", found: Boolean(ext), active: Boolean(ext && ext.state === 1), state: ext ? ext.state : null, error: ext && ext.error ? String(ext.error) : \"\"}); }); true" \
+            "global.translateAnywhereProbe = null; import(\"resource:///org/gnome/shell/ui/main.js\").then(Main => { const ext = Main.extensionManager.lookup(\"$EXTENSION_UUID\"); global.translateAnywhereProbe = JSON.stringify({uuid: \"$EXTENSION_UUID\", found: Boolean(ext), active: Boolean(ext && ext.state === 1), state: ext ? ext.state : null, error: ext && ext.error ? String(ext.error) : \"\"}); }); true" \
             &>/dev/null || true
         sleep 0.1
         gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval \
-            "global.fastTranslateProbe || \"\"" 2>&1 || true
+            "global.translateAnywhereProbe || \"\"" 2>&1 || true
     }
 
     enable_extension() {
@@ -123,7 +123,7 @@ dbus-run-session bash -c '
         fi
     done
 
-    echo "⚡ Enabling fast-translate..."
+    echo "⚡ Enabling translate-anywhere..."
     enable_extension
 
     echo "⏳ Waiting for extension to become ACTIVE..."
@@ -205,7 +205,7 @@ dbus-run-session bash -c '
     sleep 3
 
     # GTK tests connect only to this headless compositor, never the user display.
-    if [ "${FAST_TRANSLATE_GTK_TESTS:-0}" = 1 ]; then
+    if [ "${TRANSLATE_ANYWHERE_GTK_TESTS:-0}" = 1 ]; then
         GDK_BACKEND=wayland npm test
     fi
 
@@ -235,9 +235,9 @@ dbus-run-session bash -c '
     CLEAN_RESULT=${RESULT//\\/}
     if echo "$CLEAN_RESULT" | grep -q "\"success\": *true" && ! echo "$CLEAN_RESULT" | grep -q "\"success\": *false"; then
         echo "✅ Programmatic integration tests passed successfully!"
-        if grep -i "fast-translate" "$LOG_FILE" | grep -qiE "JS ERROR|uncaught|traceback|Gjs-CRITICAL|St-CRITICAL"; then
+        if grep -i "translate-anywhere" "$LOG_FILE" | grep -qiE "JS ERROR|uncaught|traceback|Gjs-CRITICAL|St-CRITICAL"; then
             echo "❌ Extension logged errors during tests:"
-            grep -i "fast-translate" "$LOG_FILE" | grep -iE "JS ERROR|uncaught|traceback|Gjs-CRITICAL|St-CRITICAL" | head -n 10
+            grep -i "translate-anywhere" "$LOG_FILE" | grep -iE "JS ERROR|uncaught|traceback|Gjs-CRITICAL|St-CRITICAL" | head -n 10
             exit 1
         fi
         rm -f "$LOG_FILE" || true

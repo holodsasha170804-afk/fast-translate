@@ -4,7 +4,7 @@ set -euo pipefail
 
 # NOTE: never pack inside the repo dir (gnome-extensions follows symlinks
 # and can wipe sources). Always stage in a temp dir outside the source tree.
-PACK_TMP="$(mktemp -d "${TMPDIR:-/tmp}/fast-translate-pack-XXXXXX")"
+PACK_TMP="$(mktemp -d "${TMPDIR:-/tmp}/translate-anywhere-pack-XXXXXX")"
 cleanup() { rm -rf "$PACK_TMP"; }
 trap cleanup EXIT
 
@@ -13,10 +13,7 @@ mkdir -p "$PACK_TMP/icons" "$PACK_TMP/schema-source/schemas"
 cp extension.js prefs.js prefs.css translation-helper.js interface-language.js language-data.js language-picker.js speech.js speech-helper.js metadata.json stylesheet.css "$PACK_TMP/"
 cp -r po "$PACK_TMP/"
 cp schemas/*.gschema.xml "$PACK_TMP/schema-source/schemas/"
-# Ship only icons actually referenced by the code (dynamic
-# fast-translate-{active,paused}-{dark,light} + fast-translate-icon).
-# Include the About page QR; unused social icons stay out of the zip.
-cp icons/fast-translate-active-dark.svg icons/fast-translate-active-light.svg icons/fast-translate-paused-dark.svg icons/fast-translate-paused-light.svg icons/fast-translate-icon.svg icons/fast-translate-icon.png "$PACK_TMP/icons/"
+cp icons/translate-anywhere.svg icons/translate-anywhere-128.png "$PACK_TMP/icons/"
 cp icons/support-qr.png icons/support-coffee-symbolic.svg icons/support-qr-symbolic.svg "$PACK_TMP/icons/"
 
 echo "⚡ Validating GSettings schemas..."
