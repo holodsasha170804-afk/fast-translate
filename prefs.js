@@ -558,7 +558,7 @@ export default class TranslateAnywherePreferences extends ExtensionPreferences {
         });
         window.add(aboutPage);
 
-        const projectUrl = 'https://github.com/holodsasha170804-afk/fast-translate';
+        const projectUrl = 'https://github.com/holodsasha170804-afk/translate-anywhere';
         const coffeeUrl = 'https://www.buymeacoffee.com/alex1754';
         const qrPath = `${this.path}/icons/support-qr.png`;
         const description = _('Translate selected text in a floating popup or enter text in the GNOME top bar.');

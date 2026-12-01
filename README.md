@@ -45,7 +45,7 @@ sudo apt install git nodejs npm python3 python3-venv gettext unzip libglib2.0-bi
 The `gnome-extensions` command is supplied by GNOME Shell. Then clone and deploy:
 
 ```bash
-git clone https://github.com/holodsasha170804-afk/fast-translate.git translate-anywhere
+git clone https://github.com/holodsasha170804-afk/translate-anywhere.git translate-anywhere
 cd translate-anywhere
 npm run deploy
 ```
