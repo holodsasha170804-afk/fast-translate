@@ -89,6 +89,15 @@ dbus-run-session bash -c '
         echo "SHELL_LOG_TAIL_BASE64=$(tail -n 100 "$LOG_FILE" | base64 -w0)"
     }
 
+    probe_extension() {
+        gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval \
+            "global.fastTranslateProbe = null; import(\"resource:///org/gnome/shell/ui/main.js\").then(Main => { const ext = Main.extensionManager.lookup(\"$EXTENSION_UUID\"); global.fastTranslateProbe = JSON.stringify({uuid: \"$EXTENSION_UUID\", found: Boolean(ext), active: Boolean(ext && ext.state === 1), state: ext ? ext.state : null, error: ext && ext.error ? String(ext.error) : \"\"}); }); true" \
+            &>/dev/null || true
+        sleep 0.1
+        gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval \
+            "global.fastTranslateProbe || \"\"" 2>&1 || true
+    }
+
     echo "⏳ Waiting for GNOME Shell to initialize..."
     for i in $(seq 1 60); do
         if gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval "true" &>/dev/null; then
@@ -108,12 +117,12 @@ dbus-run-session bash -c '
     echo "⏳ Waiting for extension to become ACTIVE..."
     INFO=""
     for i in $(seq 1 40); do
-        # Only the CLI output parser uses C; the nested shell retains its test locale.
-        INFO=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>&1) || INFO="Command failed: $INFO"
-        if echo "$INFO" | grep -q "State: *ACTIVE"; then
+        INFO=$(probe_extension)
+        CLEAN_INFO=${INFO//\\/}
+        if echo "$CLEAN_INFO" | grep -q "\"active\":true"; then
             break
         fi
-        if echo "$INFO" | grep -iq "State: *ERROR"; then
+        if echo "$CLEAN_INFO" | grep -qE "\"error\":\".+\""; then
             echo "❌ Integration test failed: Extension loaded with ERROR status!"
             echo "$INFO"
             print_shell_log_tail
@@ -133,7 +142,7 @@ dbus-run-session bash -c '
     echo "$INFO"
     echo "-----------------------------------"
 
-    if ! echo "$INFO" | grep -qF "$EXTENSION_UUID"; then
+    if ! echo "$CLEAN_INFO" | grep -q "\"found\":true"; then
         echo "❌ Integration test failed: Extension could not be found or registered!"
         exit 1
     fi
@@ -143,20 +152,28 @@ dbus-run-session bash -c '
     echo "🔁 Testing disable/enable round-trip..."
     gnome-extensions disable "$EXTENSION_UUID"
     for i in $(seq 1 20); do
-        INFO_D=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>&1) || INFO_D="Command failed: $INFO_D"
-        if echo "$INFO_D" | grep -qiE "State: *(INACTIVE|DISABLED)"; then
+        INFO_D=$(probe_extension)
+        CLEAN_INFO_D=${INFO_D//\\/}
+        if echo "$CLEAN_INFO_D" | grep -q "\"found\":true" &&
+                echo "$CLEAN_INFO_D" | grep -q "\"active\":false"; then
             break
         fi
         sleep 0.5
+        if [ "$i" -eq 20 ]; then
+            echo "❌ Integration test failed: Extension remained active after disable."
+            echo "$INFO_D"
+            exit 1
+        fi
     done
     gnome-extensions enable "$EXTENSION_UUID"
     INFO2=""
     for i in $(seq 1 40); do
-        INFO2=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>&1) || INFO2="Command failed: $INFO2"
-        if echo "$INFO2" | grep -q "State: *ACTIVE"; then
+        INFO2=$(probe_extension)
+        CLEAN_INFO2=${INFO2//\\/}
+        if echo "$CLEAN_INFO2" | grep -q "\"active\":true"; then
             break
         fi
-        if echo "$INFO2" | grep -iq "State: *ERROR"; then
+        if echo "$CLEAN_INFO2" | grep -qE "\"error\":\".+\""; then
             echo "❌ Integration test failed: Extension in ERROR state after re-enable!"
             echo "$INFO2"
             exit 1
