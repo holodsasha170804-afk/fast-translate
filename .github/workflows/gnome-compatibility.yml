@@ -28,7 +28,9 @@ jobs:
             archived: false
     container:
       image: fedora:${{ matrix.fedora }}
-      options: --privileged
+      options: >-
+        --privileged
+        --volume /run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro
     env:
       XDG_RUNTIME_DIR: /tmp/fast-translate-runtime
       FAST_TRANSLATE_GTK_TESTS: 1

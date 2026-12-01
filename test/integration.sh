@@ -63,7 +63,16 @@ dbus-run-session bash -c '
 
     echo "🚀 Starting headless GNOME Shell session..."
     export WAYLAND_DISPLAY="fast-translate-${DCONF_PROFILE_DIR##*/}"
-    gnome-shell --headless --wayland-display "$WAYLAND_DISPLAY" --virtual-monitor 1024x768 --devkit --unsafe-mode &> "$LOG_FILE" &
+    SHELL_ARGS=(
+        --headless
+        --wayland-display "$WAYLAND_DISPLAY"
+        --virtual-monitor 1024x768
+        --unsafe-mode
+    )
+    if gnome-shell --help 2>&1 | grep -q -- "--devkit"; then
+        SHELL_ARGS+=(--devkit)
+    fi
+    gnome-shell "${SHELL_ARGS[@]}" &> "$LOG_FILE" &
     SHELL_PID=$!
 
     cleanup() {
