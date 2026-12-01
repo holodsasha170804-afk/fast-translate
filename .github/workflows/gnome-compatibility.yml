@@ -68,6 +68,7 @@ jobs:
           chmod 700 "$XDG_RUNTIME_DIR"
           mkdir -p /run/dbus
           dbus-daemon --system --fork --nopidfile
+          rmdir /run/systemd/seats
 
       - uses: actions/checkout@v4
 
