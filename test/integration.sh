@@ -109,7 +109,7 @@ dbus-run-session bash -c '
     INFO=""
     for i in $(seq 1 40); do
         # Only the CLI output parser uses C; the nested shell retains its test locale.
-        INFO=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>/dev/null || echo "Command failed")
+        INFO=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>&1) || INFO="Command failed: $INFO"
         if echo "$INFO" | grep -q "State: *ACTIVE"; then
             break
         fi
@@ -143,7 +143,7 @@ dbus-run-session bash -c '
     echo "🔁 Testing disable/enable round-trip..."
     gnome-extensions disable "$EXTENSION_UUID"
     for i in $(seq 1 20); do
-        INFO_D=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>/dev/null || echo "Command failed")
+        INFO_D=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>&1) || INFO_D="Command failed: $INFO_D"
         if echo "$INFO_D" | grep -qiE "State: *(INACTIVE|DISABLED)"; then
             break
         fi
@@ -152,7 +152,7 @@ dbus-run-session bash -c '
     gnome-extensions enable "$EXTENSION_UUID"
     INFO2=""
     for i in $(seq 1 40); do
-        INFO2=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>/dev/null || echo "Command failed")
+        INFO2=$(LC_ALL=C gnome-extensions info "$EXTENSION_UUID" 2>&1) || INFO2="Command failed: $INFO2"
         if echo "$INFO2" | grep -q "State: *ACTIVE"; then
             break
         fi
